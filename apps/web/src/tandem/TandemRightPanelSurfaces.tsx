@@ -8,9 +8,9 @@ import type { MessageResolver } from "../i18n/messages";
 import type { RightPanelSurface } from "../rightPanelStore";
 import { useTandemChat } from "./TandemChatContext";
 
-const ProjectBoardPanel = lazy(() =>
-  import("../components/ProjectBoardPanel").then((module) => ({
-    default: module.ProjectBoardPanel,
+const TandemBoardSurface = lazy(() =>
+  import("./TandemBoardSurface").then((module) => ({
+    default: module.TandemBoardSurface,
   })),
 );
 const TandemWorkersPanel = lazy(() =>
@@ -82,7 +82,8 @@ export function TandemSurfacePanel({
           bossThreadId={host.threadRef.threadId}
         />
       ) : (
-        <ProjectBoardPanel
+        <TandemBoardSurface
+          key={`${host.environmentId}:${projectId}`}
           environmentId={host.environmentId}
           projectId={projectId}
           composerTarget={host.composerDraftTarget}
