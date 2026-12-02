@@ -1,4 +1,5 @@
 import * as DocumentText from "../../provider/DocumentText.ts";
+import { recordClaudeAdvisorIterations } from "../../provider/fork/claudeAdvisorUsage.ts";
 import {
   compactDynamicToolOutput,
   mcpToolResultOutput,
@@ -12070,6 +12071,11 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
 
           if (message.type === "assistant" && input.replayed !== true) {
             if (message.parent_tool_use_id === null) {
+              recordClaudeAdvisorIterations(
+                context.rootModels,
+                message.message.id,
+                message.message.usage,
+              );
               // CLI notices and API errors arrive as assistant messages from "<synthetic>".
               if (message.message.model && message.message.model !== "<synthetic>") {
                 context.rootModels.add(message.message.model);

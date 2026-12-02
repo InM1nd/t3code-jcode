@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ProviderTurnId } from "@t3tools/contracts";
+import type { ProviderThreadId, ProviderTurnId } from "@t3tools/contracts";
 
 import {
+  PREFIX_BLOAT_THRESHOLD_TOKENS,
+  formatCacheTtl,
   formatTurnUsageDetail,
   formatTurnUsageLabel,
   indexTurnUsageByProviderTurnId,
   messageIdsShowingTurnUsage,
   tandemTurnUsageFromProviderTurn,
+  turnCacheHitRatio,
+  turnUsageBreakdown,
 } from "./turnUsage";
 
 describe("tandemTurnUsageFromProviderTurn", () => {
@@ -145,5 +149,137 @@ describe("formatTurnUsageLabel", () => {
     expect(formatTurnUsageLabel(usage)).toContain("tokens");
     expect(formatTurnUsageDetail(usage)).toContain("Input: 1,000");
     expect(formatTurnUsageDetail(usage)).toContain("Output: 500");
+  });
+});
+
+describe("true cost and prefix breakdown", () => {
+  const sessionA = "session-a" as ProviderThreadId;
+  const sessionB = "session-b" as ProviderThreadId;
+  const sample = (inputTokens: number, extra: { promptCacheTtlMs?: number } = {}) => ({
+    usedTokens: inputTokens + 100,
+    inputTokens,
+    outputTokens: 100,
+    updatedAt: "2026-12-03T00:00:00.000Z",
+    ...extra,
+  });
+
+  it("measures each session's prefix on its first turn and flags a bloated one", () => {
+    const indexed = indexTurnUsageByProviderTurnId([
+      {
+        id: "a-2" as ProviderTurnId,
+        providerThreadId: sessionA,
+        ordinal: 2,
+        tokenUsage: sample(90_000, { promptCacheTtlMs: 3_600_000 }),
+      },
+      {
+        id: "a-1" as ProviderTurnId,
+        providerThreadId: sessionA,
+        ordinal: 1,
+        tokenUsage: sample(62_000),
+      },
+      {
+        id: "b-1" as ProviderTurnId,
+        providerThreadId: sessionB,
+        ordinal: 1,
+        tokenUsage: sample(18_000),
+      },
+    ]);
+
+    expect(indexed.get("a-1" as ProviderTurnId)?.prefix).toEqual({
+      tokens: 62_000,
+      bloated: true,
+      measuredHere: true,
+    });
+    expect(indexed.get("a-2" as ProviderTurnId)?.prefix).toEqual({
+      tokens: 62_000,
+      bloated: true,
+      measuredHere: false,
+    });
+    expect(indexed.get("a-2" as ProviderTurnId)?.promptCacheTtlMs).toBe(3_600_000);
+    expect(indexed.get("b-1" as ProviderTurnId)?.prefix?.bloated).toBe(false);
+  });
+
+  it("puts the bloat threshold at 50k tokens inclusive", () => {
+    const prefixAt = (tokens: number) =>
+      indexTurnUsageByProviderTurnId([
+        {
+          id: "t" as ProviderTurnId,
+          providerThreadId: sessionA,
+          ordinal: 1,
+          tokenUsage: sample(tokens),
+        },
+      ]).get("t" as ProviderTurnId)?.prefix?.bloated;
+    expect(PREFIX_BLOAT_THRESHOLD_TOKENS).toBe(50_000);
+    expect(prefixAt(49_999)).toBe(false);
+    expect(prefixAt(50_000)).toBe(true);
+  });
+
+  it("warns about a large prefix in the breakdown and the accessible label", () => {
+    const usage = indexTurnUsageByProviderTurnId([
+      {
+        id: "t" as ProviderTurnId,
+        providerThreadId: sessionA,
+        ordinal: 1,
+        tokenUsage: sample(75_000),
+      },
+    ]).get("t" as ProviderTurnId)!;
+    const prefix = turnUsageBreakdown(usage).find((section) => section.title === "Turn-1 prefix");
+    expect(prefix?.rows[0]).toEqual({
+      label: "Prefix (large)",
+      value: "75,000 tokens",
+      tone: "warning",
+    });
+    expect(prefix?.note).toContain("MCP");
+    expect(formatTurnUsageDetail(usage)).toContain("Large turn-1 prefix: 75,000");
+  });
+
+  it("shows advisor calls, models, and tokens apart from the main agent and other usage", () => {
+    const usage = tandemTurnUsageFromProviderTurn({
+      usageScope: "main_agent",
+      usageStatus: "complete",
+      hasSubagents: true,
+      inputTokens: 40_000,
+      cachedInputTokens: 30_000,
+      cacheCreationTokens: 5_000,
+      outputTokens: 2_000,
+      otherUsage: { inputTokens: 9_000, outputTokens: 700 },
+      advisorUsage: {
+        models: ["claude-opus-5-5"],
+        calls: 2,
+        inputTokens: 1_000,
+        cacheReadTokens: 6_000,
+        cacheCreationTokens: 500,
+        outputTokens: 800,
+      },
+    })!;
+    const sections = turnUsageBreakdown(usage);
+    const advisor = sections.find((section) => section.title.startsWith("Advisor"));
+    expect(advisor?.title).toBe("Advisor · 2 calls");
+    expect(advisor?.rows).toEqual([
+      { label: "Model", value: "claude-opus-5-5" },
+      { label: "Input", value: "7,500" },
+      { label: "Output", value: "800" },
+    ]);
+    expect(sections.find((section) => section.title === "Other provider usage")?.rows).toEqual([
+      { label: "Input", value: "9,000" },
+      { label: "Output", value: "700" },
+    ]);
+    // The main agent total stays the executor's own; advisor and other usage are not folded in.
+    expect(sections[0]?.title).toBe("Main agent · 42,000 tokens");
+    expect(formatTurnUsageDetail(usage)).toContain("Advisor calls: 2");
+  });
+
+  it("omits advisor and prefix sections when neither was reported", () => {
+    const sections = turnUsageBreakdown({ totalTokens: 100, inputTokens: 80, outputTokens: 20 });
+    expect(sections.map((section) => section.title)).toEqual(["Main agent · 100 tokens"]);
+  });
+
+  it("reports cache hit ratio and TTL", () => {
+    expect(turnCacheHitRatio({ totalTokens: 1, inputTokens: 200, cachedInputTokens: 150 })).toBe(
+      0.75,
+    );
+    expect(turnCacheHitRatio({ totalTokens: 1, inputTokens: 200 })).toBeNull();
+    expect(formatCacheTtl(300_000)).toBe("5m");
+    expect(formatCacheTtl(3_600_000)).toBe("1h");
   });
 });
