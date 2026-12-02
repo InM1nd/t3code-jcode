@@ -3,6 +3,7 @@ import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
   BOARD_WS_METHODS,
+  CACHE_GUARD_WS_METHODS,
   LOCAL_DOMAINS_WS_METHODS,
   WORK_MODE_WS_METHODS,
 } from "@t3tools/contracts";
@@ -23,6 +24,9 @@ export const FORK_RPC_REQUIRED_SCOPES = {
   [LOCAL_DOMAINS_WS_METHODS.list]: AuthOrchestrationReadScope,
   [LOCAL_DOMAINS_WS_METHODS.publish]: AuthOrchestrationOperateScope,
   [LOCAL_DOMAINS_WS_METHODS.unpublish]: AuthOrchestrationOperateScope,
+  [CACHE_GUARD_WS_METHODS.list]: AuthOrchestrationReadScope,
+  [CACHE_GUARD_WS_METHODS.keepWarm]: AuthOrchestrationOperateScope,
+  [CACHE_GUARD_WS_METHODS.requestHandoff]: AuthOrchestrationOperateScope,
 } as const;
 
 export const FORK_RPC_AGGREGATES = {
@@ -41,4 +45,7 @@ export const FORK_RPC_AGGREGATES = {
   [LOCAL_DOMAINS_WS_METHODS.list]: "localDomains",
   [LOCAL_DOMAINS_WS_METHODS.publish]: "localDomains",
   [LOCAL_DOMAINS_WS_METHODS.unpublish]: "localDomains",
+  [CACHE_GUARD_WS_METHODS.list]: "cacheGuard",
+  [CACHE_GUARD_WS_METHODS.keepWarm]: "cacheGuard",
+  [CACHE_GUARD_WS_METHODS.requestHandoff]: "cacheGuard",
 } as const;

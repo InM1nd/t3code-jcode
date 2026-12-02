@@ -13196,5 +13196,22 @@
   "94a6e06702effc9e": "Context",
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
-  "9bdd21801ee0d605": "Tandem home"
+  "9bdd21801ee0d605": "Tandem home",
+  "a51cf9db6ed0c0a5": "Pamięć podręczna wygasa",
+  "2c9e6b5c7e02aec5": "{tokens} · zostało {minutes} min",
+  "b8c4296ff2b89ecd": "Osiągnięto limit pingów. Wyślij wiadomość, aby kontynuować.",
+  "52825bcdf85f2a49": "Podtrzymaj",
+  "e7e75911cd852c8e": "Przekazanie",
+  "232f2233b7dcdad5": "Tylko ostrzegaj",
+  "b4ce3001c8ee1362": "Podtrzymuj pamięć podręczną",
+  "6a92ddccf37ee112": "Poproś o przekazanie",
+  "9a2481afd584743b": "Cache Guard",
+  "0bd4377da46ac3ad": "Chroń duże bezczynne wątki Claude",
+  "402721c746ec6a21": "Powrót do dużego wątku Claude po wygaśnięciu jego pamięci podręcznej promptów zapisuje całą pamięć od nowa. Cache Guard pokazuje takie wątki w kontroli agentów, zanim to nastąpi, i może działać samodzielnie.",
+  "c592225cafc222a3": "Zanim pamięć podręczna wygaśnie",
+  "11433b4ad52644ae": "Podtrzymanie wysyła jednowyrazową wiadomość. Prośba o przekazanie sprawia, że Claude podsumuje pracę dla nowego wątku. Żadne z nich nie działa, gdy kompaktowanie bezczynnych wątków jest ustawione na przed wygaśnięciem pamięci podręcznej.",
+  "80ccc35b0084f41a": "Minimalny kontekst",
+  "c45018fd4ba47c10": "Wątki poniżej tej liczby tokenów tanio się przeładowuje, więc są pomijane.",
+  "4d5383cf6a8880aa": "Pingi z rzędu",
+  "bdc34fffc6c7a046": "Maksymalna liczba pingów dla bezczynnego wątku, zanim Cache Guard pozwoli pamięci podręcznej wygasnąć. Twoja następna wiadomość zeruje licznik."
 }

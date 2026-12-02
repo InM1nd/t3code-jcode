@@ -1451,6 +1451,7 @@ export const ServerSettings = Schema.Struct({
   enablePreviewTunnel: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   // Fork: see packages/contracts/src/obscuraBrowser.ts.
   obscuraBrowser: ObscuraBrowserSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
+  ...ForkSettings.ForkServerSettingsFields,
   cloudSpeechCredentials: CloudSpeechCredentials.pipe(
     Schema.withDecodingDefault(Effect.succeed({ openai: "", xai: "", openrouter: "" })),
   ),
@@ -1924,6 +1925,7 @@ export const ServerSettingsPatch = Schema.Struct({
   enableAgentBrowserAccess: Schema.optionalKey(Schema.Boolean),
   enablePreviewTunnel: Schema.optionalKey(Schema.Boolean),
   obscuraBrowser: Schema.optionalKey(ObscuraBrowserSettingsPatch),
+  ...ForkSettings.ForkServerSettingsPatchFields,
   cloudSpeechCredentials: Schema.optionalKey(
     Schema.Struct({
       openai: Schema.optionalKey(SettingsSecretValue),

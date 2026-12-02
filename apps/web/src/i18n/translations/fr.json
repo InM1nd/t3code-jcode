@@ -13188,5 +13188,22 @@
   "94a6e06702effc9e": "Context",
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
-  "9bdd21801ee0d605": "Tandem home"
+  "9bdd21801ee0d605": "Tandem home",
+  "a51cf9db6ed0c0a5": "Cache bientôt expiré",
+  "2c9e6b5c7e02aec5": "{tokens} · {minutes} min restantes",
+  "b8c4296ff2b89ecd": "Limite de pings atteinte. Envoyez un message pour continuer.",
+  "52825bcdf85f2a49": "Garder au chaud",
+  "e7e75911cd852c8e": "Passation",
+  "232f2233b7dcdad5": "Avertir seulement",
+  "b4ce3001c8ee1362": "Garder le cache au chaud",
+  "6a92ddccf37ee112": "Demander une passation",
+  "9a2481afd584743b": "Cache Guard",
+  "0bd4377da46ac3ad": "Protéger les grands fils Claude inactifs",
+  "402721c746ec6a21": "Revenir à un grand fil Claude après l’expiration de son cache de prompt réécrit tout le cache. Cache Guard liste ces fils dans le contrôle des agents avant que cela n’arrive et peut agir de lui-même.",
+  "c592225cafc222a3": "Avant l’expiration du cache",
+  "11433b4ad52644ae": "Garder au chaud envoie un message d’un mot. Une passation demande à Claude de résumer le travail pour un nouveau fil. Aucun des deux ne s’exécute si la compaction au repos est réglée sur avant l’expiration du cache.",
+  "80ccc35b0084f41a": "Contexte minimum",
+  "c45018fd4ba47c10": "Les fils sous ce nombre de jetons se rechargent à peu de frais et sont laissés tels quels.",
+  "4d5383cf6a8880aa": "Pings consécutifs",
+  "bdc34fffc6c7a046": "Le nombre maximal de pings qu’un fil inactif reçoit avant que Cache Guard laisse le cache expirer. Votre prochain message remet le compteur à zéro."
 }
