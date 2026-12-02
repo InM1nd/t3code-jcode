@@ -13202,5 +13202,16 @@
   "94a6e06702effc9e": "Context",
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
-  "9bdd21801ee0d605": "Tandem home"
+  "9bdd21801ee0d605": "Tandem home",
+  "605afe33b175ca97": "Protected checkouts",
+  "0f7ac48dbeacb25b": "Choose one environment to edit its protected checkouts and offload profiles.",
+  "a0239662435ae6d0": "Agents cannot start threads in these folders or anything inside them. New worktrees of the same repository are still allowed. Clear a path to remove it.",
+  "d489676b7c03c707": "Protected folder",
+  "1a07982c50032215": "Offload profiles",
+  "b52c4effcbfe668e": "Where isolated tasks for a project run. Match a project by its ID or repository, such as github.com/owner/repo. Clear the project to remove a profile.",
+  "5d3daca4ac7d3bf3": "Project ID or repository",
+  "ec54027d36931e30": "Choose an environment",
+  "0c85feb267393eff": "Remote project ID",
+  "ab41642d8c185102": "Remote checkout path",
+  "43d19b9d5078b029": "New worktree from origin/main"
 }

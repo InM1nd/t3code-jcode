@@ -2,6 +2,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { ProjectOffloadSettings, ProjectOffloadSettingsPatch } from "./forkOffload.ts";
 import { DEFAULT_JCODE_ASCII_ANIMATION, JcodeAsciiAnimation } from "./jcodeAsciiAnimation.ts";
 
 export const ForkClientSettingsFields = {
@@ -27,4 +28,13 @@ export const ForkClaudeSettingsFields = {
       providerSettingsForm: { control: "switch", clearWhenEmpty: "omit" },
     }),
   ),
+};
+
+// See packages/contracts/src/forkOffload.ts.
+export const ForkServerSettingsFields = {
+  projectOffload: ProjectOffloadSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
+};
+
+export const ForkServerSettingsPatchFields = {
+  projectOffload: Schema.optionalKey(ProjectOffloadSettingsPatch),
 };
