@@ -1,7 +1,7 @@
 import type { ProjectBoardHandoff, ProjectBoardItem } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { briefItem, slimItem } from "./handlers.ts";
+import { briefItem, handoffFilePaths, slimItem } from "./handlers.ts";
 
 const handoff = (n: number) =>
   ({
@@ -41,5 +41,16 @@ describe("board tool results", () => {
     expect(slim).toMatchObject({ id: "card-1", status: "inProgress", notes: null });
     expect(slim.latestHandoff).toBeNull();
     expect(slim.handoffHistory).toEqual([]);
+  });
+
+  it("adds the brief's important files to a handoff only when asked", () => {
+    const withBrief = {
+      ...item,
+      brief: { goal: "g", acceptanceCriteria: [], importantFiles: ["a.ts", "b.ts"], notes: null },
+    } as unknown as ProjectBoardItem;
+    expect(handoffFilePaths({ filePaths: ["a.ts"] }, withBrief)).toEqual(["a.ts"]);
+    expect(
+      handoffFilePaths({ filePaths: ["a.ts"], includeImportantFiles: true }, withBrief),
+    ).toEqual(["a.ts", "b.ts"]);
   });
 });

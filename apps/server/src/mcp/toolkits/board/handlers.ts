@@ -68,6 +68,19 @@ export const briefItem = (item: ProjectBoardItem): ProjectBoardItem => ({
   handoffHistory: item.handoffHistory?.slice(1, 3) ?? [],
 });
 
+export const handoffFilePaths = (
+  input: {
+    readonly filePaths?: ReadonlyArray<string> | undefined;
+    readonly includeImportantFiles?: boolean | undefined;
+  },
+  item: ProjectBoardItem,
+): ReadonlyArray<string> => [
+  ...new Set([
+    ...(input.filePaths ?? []),
+    ...(input.includeImportantFiles ? (item.brief?.importantFiles ?? []) : []),
+  ]),
+];
+
 const activeCounts = (items: ReadonlyArray<ProjectBoardItem>) => {
   const active = items.filter((item) => !item.archivedAt);
   const count = (status: ProjectBoardItem["status"]) =>
@@ -206,15 +219,20 @@ export const layer = McpToolAccess.toLayer(BoardToolkit, {
         );
       }
       const found = yield* readItem(input.projectId, input.itemId);
+      const filePaths = handoffFilePaths(input, found.item);
       const item = yield* found.board
-        .appendHandoff({
-          projectId: found.projectId,
-          itemId: found.item.id,
-          sourceThreadId: context.caller.id,
-          summary: input.summary,
-          ...(input.decisions !== undefined ? { decisions: input.decisions } : {}),
-          nextStep: input.nextStep,
-        })
+        .appendHandoff(
+          {
+            projectId: found.projectId,
+            itemId: found.item.id,
+            sourceThreadId: context.caller.id,
+            summary: input.summary,
+            ...(input.decisions !== undefined ? { decisions: input.decisions } : {}),
+            nextStep: input.nextStep,
+            ...(filePaths.length > 0 ? { filePaths } : {}),
+          },
+          { workspaceRoot: context.caller.worktreePath },
+        )
         .pipe(Effect.mapError(boardError));
       if (input.status === undefined) return writeResult(found.projectId, item);
       const linkTurnId = yield* latestCallerTurnId(found.context);

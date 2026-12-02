@@ -15,6 +15,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 
 import type * as PortScanner from "../preview/PortScanner.ts";
+import { detectHandoffDrift, formatStaleHandoffWarning } from "../projectBoard/handoffFileRefs.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { turnWorkMode } from "../workMode/WorkModeService.ts";
 
@@ -63,6 +64,46 @@ let registeredBoardCardStart: BoardCardStart | null = null;
 export function registerTurnBoardCardStart(start: BoardCardStart): void {
   registeredBoardCardStart = start;
 }
+
+type ProjectWorkspaceRoot = (projectId: ProjectId) => Effect.Effect<string | null>;
+
+let registeredProjectWorkspaceRoot: ProjectWorkspaceRoot | null = null;
+
+/** BoardService registers this so a thread without a worktree can still check a handoff's files. */
+export function registerTurnProjectWorkspaceRoot(read: ProjectWorkspaceRoot): void {
+  registeredProjectWorkspaceRoot = read;
+}
+
+/**
+ * Names the files the card's latest handoff recorded that changed since. Any
+ * failure or a slow disk sends the card without a warning.
+ */
+const staleHandoffWarning = (input: {
+  readonly card: ProjectBoardItem;
+  readonly worktreePath: string | null;
+  readonly projectId: ProjectId | undefined;
+}): Effect.Effect<string | null> => {
+  const fileRefs = input.card.latestHandoff?.fileRefs ?? [];
+  if (fileRefs.length === 0) return Effect.succeed(null);
+  const readRoot = registeredProjectWorkspaceRoot;
+  const root: Effect.Effect<string | null> =
+    input.worktreePath !== null
+      ? Effect.succeed(input.worktreePath)
+      : readRoot && input.projectId !== undefined
+        ? readRoot(input.projectId)
+        : Effect.succeed(null);
+  return root.pipe(
+    Effect.flatMap((workspaceRoot) =>
+      workspaceRoot === null
+        ? Effect.succeed(null)
+        : Effect.promise(() => detectHandoffDrift(workspaceRoot, fileRefs)).pipe(
+            Effect.map(formatStaleHandoffWarning),
+          ),
+    ),
+    Effect.timeout(Duration.seconds(1)),
+    Effect.catchCause(() => Effect.succeed(null)),
+  );
+};
 
 /**
  * A delegated child works on the one task its prompt carries, so it gets no
@@ -218,7 +259,12 @@ export const applyTurnContext = Effect.fn("orchestrationV2.applyTurnContext")(
     if (card) {
       // A card thread needs its card, not the whole board.
       if (shouldInjectBoardCard(input.threadId, card.id)) {
-        text = prependBlock(text, formatProjectBoardCardPrompt(card));
+        const warning = yield* staleHandoffWarning({
+          card,
+          worktreePath: input.worktreePath,
+          projectId: input.projectId,
+        });
+        text = prependBlock(text, formatProjectBoardCardPrompt(card, warning));
         const start = registeredBoardCardStart;
         if (start && input.projectId !== undefined) {
           yield* start({ projectId: input.projectId, item: card, threadId: input.threadId }).pipe(

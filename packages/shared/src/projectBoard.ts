@@ -46,7 +46,10 @@ export function findReferencedProjectBoardItem(
  * brief and asking for one closing call saves the agent's own board reads and
  * status moves, each a full model round trip.
  */
-export function formatProjectBoardCardPrompt(item: ProjectBoardItem): string {
+export function formatProjectBoardCardPrompt(
+  item: ProjectBoardItem,
+  staleHandoffWarning?: string | null,
+): string {
   const lines = [
     `<t3_board_card id="${item.id}">`,
     "This thread works on the project board card below. Its brief is here, so do not call board_get_brief for it. The server has already set it in progress.",
@@ -68,10 +71,11 @@ export function formatProjectBoardCardPrompt(item: ProjectBoardItem): string {
   const handoff = item.latestHandoff;
   if (handoff) {
     lines.push(`Latest handoff: ${handoff.summary} Next step: ${handoff.nextStep}`);
+    if (staleHandoffWarning) lines.push(staleHandoffWarning);
   }
   lines.push(
     "",
-    `When the work is done, call board_handoff once with itemId "${item.id}", summary (what you did), nextStep (what is left) and status "inReview".`,
+    `When the work is done, call board_handoff once with itemId "${item.id}", summary (what you did), nextStep (what is left), filePaths (the files the next agent should rely on) and status "inReview".`,
     "</t3_board_card>",
   );
   return lines.join("\n");

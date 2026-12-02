@@ -14,6 +14,7 @@ import {
 } from "./baseSchemas.ts";
 import { ProjectActivitySnapshot } from "./projectActivity.ts";
 import {
+  PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT,
   ProjectBoardBrief,
   ProjectBoardExecution,
   ProjectBoardItem,
@@ -97,6 +98,12 @@ export const ProjectBoardHandoffInput = Schema.Struct({
   summary: TrimmedNonEmptyString,
   decisions: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   nextStep: TrimmedNonEmptyString,
+  /** Workspace-relative files to record; the server hashes them as they are now. */
+  filePaths: Schema.optional(
+    Schema.Array(TrimmedNonEmptyString).check(
+      Schema.isMaxLength(PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT),
+    ),
+  ),
 });
 export type ProjectBoardHandoffInput = typeof ProjectBoardHandoffInput.Type;
 
