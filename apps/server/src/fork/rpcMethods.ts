@@ -4,6 +4,7 @@ import {
   AuthOrchestrationReadScope,
   BOARD_WS_METHODS,
   LOCAL_DOMAINS_WS_METHODS,
+  PEER_HEALTH_WS_METHODS,
   WORK_MODE_WS_METHODS,
 } from "@t3tools/contracts";
 
@@ -23,6 +24,7 @@ export const FORK_RPC_REQUIRED_SCOPES = {
   [LOCAL_DOMAINS_WS_METHODS.list]: AuthOrchestrationReadScope,
   [LOCAL_DOMAINS_WS_METHODS.publish]: AuthOrchestrationOperateScope,
   [LOCAL_DOMAINS_WS_METHODS.unpublish]: AuthOrchestrationOperateScope,
+  [PEER_HEALTH_WS_METHODS.get]: AuthOrchestrationReadScope,
 } as const;
 
 export const FORK_RPC_AGGREGATES = {
@@ -41,4 +43,5 @@ export const FORK_RPC_AGGREGATES = {
   [LOCAL_DOMAINS_WS_METHODS.list]: "localDomains",
   [LOCAL_DOMAINS_WS_METHODS.publish]: "localDomains",
   [LOCAL_DOMAINS_WS_METHODS.unpublish]: "localDomains",
+  [PEER_HEALTH_WS_METHODS.get]: "peerHealth",
 } as const;

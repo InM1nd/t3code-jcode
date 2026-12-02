@@ -10,6 +10,7 @@ import { makeMegathreadUsageRpcHandlers } from "../projectBoard/megathreadUsage.
 import { makeProjectActivityRpcHandlers } from "../projectBoard/projectActivity.ts";
 import * as WorkModeService from "../workMode/WorkModeService.ts";
 import { makeWorkModeRpcHandlers } from "../workMode/workModeRpcHandlers.ts";
+import { makePeerHealthRpcHandlers } from "./peerHealthRpcHandlers.ts";
 
 /** Spread into `ServerWsRpcGroup.of` in ws.ts. */
 export const makeForkWsRpcHandlers = Effect.gen(function* () {
@@ -23,6 +24,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
     ...makeProjectActivityRpcHandlers(sql, board),
     ...makeMegathreadUsageRpcHandlers(sql),
     ...makeWorkModeRpcHandlers(workModes),
+    ...makePeerHealthRpcHandlers(sql),
   };
 });
 
