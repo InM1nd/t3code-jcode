@@ -10,6 +10,7 @@ import {
   type ProjectBoardSnapshot,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
@@ -92,6 +93,40 @@ it.layer(layer)("BoardService", (it) => {
       });
       assert.equal(handed.latestHandoff?.summary, "The table exists.");
       assert.equal(handed.handoffHistory?.length, 1);
+      assert.equal(handed.latestHandoff?.fileRefs, undefined);
+
+      const fileSystem = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fileSystem.makeTempDirectoryScoped({ prefix: "board-handoff-" });
+      yield* fileSystem.writeFileString(`${workspaceRoot}/a.ts`, "hello\n");
+      const tracked = yield* board.appendHandoff(
+        {
+          projectId,
+          itemId,
+          sourceThreadId: ThreadId.make("thread-1"),
+          summary: "Tracked a file.",
+          nextStep: "Check drift.",
+          filePaths: ["a.ts", "missing.ts"],
+        },
+        { workspaceRoot },
+      );
+      assert.deepStrictEqual(tracked.latestHandoff?.fileRefs, [
+        { path: "a.ts", blobSha: "ce013625030ba8dba906f756967f9e9ca394464a" },
+      ]);
+      assert.equal(tracked.latestHandoff?.baseCommit, null);
+      const escaped = yield* board
+        .appendHandoff(
+          {
+            projectId,
+            itemId,
+            sourceThreadId: ThreadId.make("thread-1"),
+            summary: "Escaped.",
+            nextStep: "Nothing.",
+            filePaths: ["../etc/passwd"],
+          },
+          { workspaceRoot },
+        )
+        .pipe(Effect.flip);
+      assert.include(escaped.message, "outside the project workspace");
 
       const execution = { role: "implementation" as const, threadId: ThreadId.make("worker-1") };
       yield* board.upsert({

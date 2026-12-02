@@ -30,6 +30,7 @@ import { boardCardUpsertFields } from "../tandem/boardCardDraft";
 import { buildTandemDelegationPrompt, isTandemDelegation } from "../tandem/delegationQueue";
 import { ProjectActivityTimeline } from "../tandem/ProjectActivityTimeline";
 import { formatQuietBoardLabel } from "../tandem/quietBoard";
+import { HandoffFileRefsChip } from "../tandem/HandoffFileRefsChip";
 import {
   buildBoardImplementPrompt,
   filterProjectBoardItemsByArea,
@@ -301,6 +302,7 @@ export function ProjectBoardPanel(props: {
                           >
                             {projectBoardStatusLabel(item.status)}
                           </button>
+                          <HandoffFileRefsChip item={item} />
                           {item.execution?.threadId ? (
                             <button
                               type="button"
