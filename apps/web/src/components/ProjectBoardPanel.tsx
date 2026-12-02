@@ -4,16 +4,17 @@ import {
   type ProjectBoardItem,
   type ProjectId,
 } from "@t3tools/contracts";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useRouter } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "~/components/ui/collapsible";
 import { cn, randomUUID } from "~/lib/utils";
 
 import type { ComposerThreadTarget } from "../composerDraftStore";
 import { useComposerDraftStore } from "../composerDraftStore";
+import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useEnvironmentQuery } from "../state/query";
 import {
   archiveBoardItem,
@@ -26,6 +27,8 @@ import { useRightPanelStore } from "../rightPanelStore";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { BoardCardEditor } from "../tandem/BoardCardEditor";
+import { BoardCardStartMenu } from "../tandem/BoardCardStartMenu";
+import type { BoardCardStartPlan, BoardEnvironment } from "../tandem/hybridBoard";
 import { boardCardUpsertFields } from "../tandem/boardCardDraft";
 import { buildTandemDelegationPrompt, isTandemDelegation } from "../tandem/delegationQueue";
 import { ProjectActivityTimeline } from "../tandem/ProjectActivityTimeline";
@@ -65,6 +68,13 @@ export function ProjectBoardPanel(props: {
   readonly environmentId: EnvironmentId;
   readonly projectId: ProjectId;
   readonly composerTarget: ComposerThreadTarget;
+  /** Where the composer's thread runs, when it is not the board's own environment. */
+  readonly composerEnvironmentId?: EnvironmentId;
+  readonly boardLabel?: string;
+  /** Environments with this project; two or more turn Start into a machine picker. */
+  readonly startTargets?: ReadonlyArray<BoardEnvironment>;
+  /** Which machine's board this is, and the switch to the other one. */
+  readonly source?: ReactNode;
 }) {
   const query = useEnvironmentQuery(
     projectBoardItems({
@@ -73,6 +83,7 @@ export function ProjectBoardPanel(props: {
     }),
   );
   const router = useRouter();
+  const handleNewThread = useNewThreadHandler();
   const upsert = useAtomCommand(upsertBoardItem);
   const archive = useAtomCommand(archiveBoardItem);
   const restore = useAtomCommand(restoreBoardItem);
@@ -97,6 +108,16 @@ export function ProjectBoardPanel(props: {
     const next = existing.trim().length > 0 ? `${existing.trim()}\n\n${prompt}` : prompt;
     useComposerDraftStore.getState().setPrompt(props.composerTarget, next);
   };
+  const startTargets = props.startTargets ?? [];
+  const runStartPlan = (plan: BoardCardStartPlan) => {
+    if (plan.kind === "composer") {
+      insertPrompt(plan.prompt);
+      return;
+    }
+    void handleNewThread(scopeProjectRef(plan.environmentId, plan.projectId), {
+      prompt: plan.prompt,
+    });
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col text-sm">
@@ -104,6 +125,7 @@ export function ProjectBoardPanel(props: {
         <div className="min-w-0">
           <div className="font-medium">Board</div>
           <div className="truncate text-xs opacity-70">{formatQuietBoardLabel(activeCount)}</div>
+          {props.source}
         </div>
         <div className="flex items-center gap-3">
           {typeof props.composerTarget === "string" ? null : (
@@ -319,20 +341,34 @@ export function ProjectBoardPanel(props: {
                               Worker
                             </button>
                           ) : null}
-                          <span className="ml-auto flex items-center gap-1 opacity-0 group-hover/card:opacity-100">
-                            <button
-                              type="button"
-                              className="cursor-pointer rounded px-1.5 py-0.5 text-3xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
-                              onClick={() =>
-                                insertPrompt(
-                                  isTandemDelegation(item)
-                                    ? buildTandemDelegationPrompt(item)
-                                    : buildBoardImplementPrompt(item),
-                                )
-                              }
-                            >
-                              Start
-                            </button>
+                          <span className="ml-auto flex items-center gap-1 opacity-0 group-hover/card:opacity-100 has-[[data-popup-open]]:opacity-100">
+                            {startTargets.length >= 2 ? (
+                              <BoardCardStartMenu
+                                item={item}
+                                targets={startTargets}
+                                boardEnvironmentId={props.environmentId}
+                                composerEnvironmentId={
+                                  props.composerEnvironmentId ?? props.environmentId
+                                }
+                                boardLabel={props.boardLabel ?? "other machine's"}
+                                className="cursor-pointer rounded px-1.5 py-0.5 text-3xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                                onStart={runStartPlan}
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                className="cursor-pointer rounded px-1.5 py-0.5 text-3xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                                onClick={() =>
+                                  insertPrompt(
+                                    isTandemDelegation(item)
+                                      ? buildTandemDelegationPrompt(item)
+                                      : buildBoardImplementPrompt(item),
+                                  )
+                                }
+                              >
+                                Start
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="cursor-pointer rounded px-1.5 py-0.5 text-3xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
