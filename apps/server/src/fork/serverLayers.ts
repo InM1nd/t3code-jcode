@@ -8,6 +8,7 @@ import * as TerminalSessionRegistry from "../persistence/TerminalSessionRegistry
 import * as PortScanner from "../preview/PortScanner.ts";
 import * as BoardService from "../projectBoard/BoardService.ts";
 import * as WorkModeService from "../workMode/WorkModeService.ts";
+import * as WipSync from "./wipSync.ts";
 
 /** Lets the next boot reap PTY processes a crash left behind. */
 export const layerTerminalSessionRegistry = TerminalSessionRegistry.layer;
@@ -25,4 +26,8 @@ export const layerRuntimeCore = Layer.mergeAll(
   LocalDomains.layer,
 );
 
-export const layerRouteServices = Layer.mergeAll(BoardService.layer, WorkModeService.layer);
+export const layerRouteServices = Layer.mergeAll(
+  BoardService.layer,
+  WorkModeService.layer,
+  WipSync.layer,
+);

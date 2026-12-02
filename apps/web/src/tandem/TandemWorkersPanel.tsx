@@ -18,6 +18,7 @@ import {
   summarizeMegathreadUsage,
   type MegathreadWorker,
 } from "./megathreadWorkers";
+import { TandemWipSyncActions } from "./TandemWipSyncActions";
 
 const STATUS_LABELS: Record<MegathreadWorker["status"], string> = {
   connecting: "Connecting",
@@ -120,6 +121,11 @@ export function TandemWorkersPanel(props: {
 
   return (
     <section className="h-full min-h-0 overflow-auto px-3 py-2 text-sm">
+      <TandemWipSyncActions
+        environmentId={props.environmentId}
+        projectId={props.projectId}
+        threadId={props.bossThreadId}
+      />
       <div className="mb-2 border-b px-1.5 pb-2">
         <div className="text-sm">This thread</div>
         {own ? <UsageLine usage={own} /> : null}

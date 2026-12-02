@@ -14,6 +14,7 @@ import {
   ProjectActivityListRpc,
 } from "./projectBoardRpc.ts";
 import { WorkModeRpcGroup } from "./workModeRpc.ts";
+import { WipSyncRpcGroup } from "./forkWipSync.ts";
 
 export const ForkRpcGroup = RpcGroup.make(
   BoardListRpc,
@@ -27,4 +28,5 @@ export const ForkRpcGroup = RpcGroup.make(
   MegathreadUsageRpc,
 )
   .merge(LocalDomainsRpcGroup)
-  .merge(WorkModeRpcGroup);
+  .merge(WorkModeRpcGroup)
+  .merge(WipSyncRpcGroup);
