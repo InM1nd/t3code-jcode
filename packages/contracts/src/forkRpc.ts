@@ -1,6 +1,7 @@
 /** Fork RPCs, merged into `WsRpcGroup` with a single `.merge(ForkRpcGroup)`. */
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
+import { CacheGuardRpcGroup } from "./cacheGuard.ts";
 import { LocalDomainsRpcGroup } from "./localDomainsRpc.ts";
 import {
   BoardArchiveRpc,
@@ -27,4 +28,5 @@ export const ForkRpcGroup = RpcGroup.make(
   MegathreadUsageRpc,
 )
   .merge(LocalDomainsRpcGroup)
-  .merge(WorkModeRpcGroup);
+  .merge(WorkModeRpcGroup)
+  .merge(CacheGuardRpcGroup);

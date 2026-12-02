@@ -2,6 +2,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { CacheGuardSettings, CacheGuardSettingsPatch } from "./cacheGuard.ts";
 import { DEFAULT_JCODE_ASCII_ANIMATION, JcodeAsciiAnimation } from "./jcodeAsciiAnimation.ts";
 
 export const ForkClientSettingsFields = {
@@ -27,4 +28,13 @@ export const ForkClaudeSettingsFields = {
       providerSettingsForm: { control: "switch", clearWhenEmpty: "omit" },
     }),
   ),
+};
+
+export const ForkServerSettingsFields = {
+  // See packages/contracts/src/cacheGuard.ts. Off by default.
+  cacheGuard: CacheGuardSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
+};
+
+export const ForkServerSettingsPatchFields = {
+  cacheGuard: Schema.optionalKey(CacheGuardSettingsPatch),
 };

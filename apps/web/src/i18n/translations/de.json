@@ -13189,5 +13189,22 @@
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
   "9bdd21801ee0d605": "Tandem home",
-  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there."
+  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there.",
+  "a51cf9db6ed0c0a5": "Cache läuft ab",
+  "2c9e6b5c7e02aec5": "{tokens} · noch {minutes} Min.",
+  "b8c4296ff2b89ecd": "Ping-Limit erreicht. Sende eine Nachricht, um weiterzumachen.",
+  "52825bcdf85f2a49": "Warm halten",
+  "e7e75911cd852c8e": "Übergabe",
+  "232f2233b7dcdad5": "Nur warnen",
+  "b4ce3001c8ee1362": "Cache warm halten",
+  "6a92ddccf37ee112": "Um eine Übergabe bitten",
+  "9a2481afd584743b": "Cache Guard",
+  "0bd4377da46ac3ad": "Große inaktive Claude-Threads schützen",
+  "402721c746ec6a21": "Wenn du zu einem großen Claude-Thread zurückkehrst, nachdem sein Prompt-Cache abgelaufen ist, wird der gesamte Cache neu geschrieben. Cache Guard listet diese Threads vorher in der Agentensteuerung auf und kann selbst handeln.",
+  "c592225cafc222a3": "Bevor der Cache abläuft",
+  "11433b4ad52644ae": "Warmhalten sendet eine Ein-Wort-Nachricht. Bei einer Übergabe fasst Claude die Arbeit für einen neuen Thread zusammen. Beides läuft nicht, wenn die Leerlauf-Komprimierung auf „Bevor der Cache abläuft“ steht.",
+  "80ccc35b0084f41a": "Mindestkontext",
+  "c45018fd4ba47c10": "Threads unter dieser Tokenzahl lassen sich günstig neu laden und bleiben unberührt.",
+  "4d5383cf6a8880aa": "Pings in Folge",
+  "bdc34fffc6c7a046": "Die maximale Anzahl an Warm-Pings für einen inaktiven Thread, bevor Cache Guard den Cache ablaufen lässt. Deine nächste Nachricht setzt den Zähler zurück."
 }

@@ -3,6 +3,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import * as CacheGuardService from "./CacheGuardService.ts";
+import { makeCacheGuardRpcHandlers } from "./cacheGuardRpcHandlers.ts";
 import { localDomainHandlers } from "../localDomainsWs.ts";
 import * as BoardService from "../projectBoard/BoardService.ts";
 import { makeBoardRpcHandlers } from "../projectBoard/boardRpcHandlers.ts";
@@ -15,6 +17,7 @@ import { makeWorkModeRpcHandlers } from "../workMode/workModeRpcHandlers.ts";
 export const makeForkWsRpcHandlers = Effect.gen(function* () {
   const board = yield* BoardService.BoardService;
   const workModes = yield* WorkModeService.WorkModeService;
+  const cacheGuard = yield* CacheGuardService.CacheGuardService;
   const sql = yield* SqlClient.SqlClient;
   const domainHandlers = yield* localDomainHandlers;
   return {
@@ -23,6 +26,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
     ...makeProjectActivityRpcHandlers(sql, board),
     ...makeMegathreadUsageRpcHandlers(sql),
     ...makeWorkModeRpcHandlers(workModes),
+    ...makeCacheGuardRpcHandlers(cacheGuard),
   };
 });
 
@@ -30,8 +34,10 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
 export const captureForkWsServices = Effect.gen(function* () {
   const board = yield* BoardService.BoardService;
   const workModes = yield* WorkModeService.WorkModeService;
+  const cacheGuard = yield* CacheGuardService.CacheGuardService;
   return Layer.mergeAll(
     Layer.succeed(BoardService.BoardService, board),
     Layer.succeed(WorkModeService.WorkModeService, workModes),
+    Layer.succeed(CacheGuardService.CacheGuardService, cacheGuard),
   );
 });

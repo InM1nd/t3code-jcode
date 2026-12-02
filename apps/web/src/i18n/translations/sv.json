@@ -13196,5 +13196,22 @@
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
   "9bdd21801ee0d605": "Tandem home",
-  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there."
+  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there.",
+  "a51cf9db6ed0c0a5": "Cachen går ut",
+  "2c9e6b5c7e02aec5": "{tokens} · {minutes} min kvar",
+  "b8c4296ff2b89ecd": "Pinggränsen är nådd. Skicka ett meddelande för att fortsätta.",
+  "52825bcdf85f2a49": "Håll varm",
+  "e7e75911cd852c8e": "Överlämning",
+  "232f2233b7dcdad5": "Varna bara",
+  "b4ce3001c8ee1362": "Håll cachen varm",
+  "6a92ddccf37ee112": "Be om en överlämning",
+  "9a2481afd584743b": "Cache Guard",
+  "0bd4377da46ac3ad": "Skydda stora inaktiva Claude-trådar",
+  "402721c746ec6a21": "Att återvända till en stor Claude-tråd efter att dess promptcache har gått ut skriver om hela cachen. Cache Guard listar sådana trådar i agentkontrollen innan det händer och kan agera på egen hand.",
+  "c592225cafc222a3": "Innan cachen går ut",
+  "11433b4ad52644ae": "Att hålla den varm skickar ett meddelande på ett ord. En överlämning får Claude att sammanfatta arbetet för en ny tråd. Ingen av dem körs när komprimering av inaktiva trådar är inställd på innan cachen går ut.",
+  "80ccc35b0084f41a": "Minsta kontext",
+  "c45018fd4ba47c10": "Trådar under det här antalet tokens är billiga att läsa in igen och lämnas orörda.",
+  "4d5383cf6a8880aa": "Pingar i rad",
+  "bdc34fffc6c7a046": "Högsta antalet pingar en inaktiv tråd får innan Cache Guard låter cachen gå ut. Ditt nästa meddelande nollställer räkningen."
 }

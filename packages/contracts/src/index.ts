@@ -86,3 +86,4 @@ export * from "./secretReference.ts";
 export * from "./settingsSecretValue.ts";
 export * from "./clientRpcPermissions.ts";
 export * from "./obscuraBrowser.ts";
+export * from "./cacheGuard.ts";

@@ -13189,5 +13189,22 @@
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
   "9bdd21801ee0d605": "Tandem home",
-  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there."
+  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there.",
+  "a51cf9db6ed0c0a5": "Cache expirando",
+  "2c9e6b5c7e02aec5": "{tokens} · faltam {minutes} min",
+  "b8c4296ff2b89ecd": "Limite de pings atingido. Envie uma mensagem para continuar.",
+  "52825bcdf85f2a49": "Manter ativo",
+  "e7e75911cd852c8e": "Passagem",
+  "232f2233b7dcdad5": "Apenas avisar",
+  "b4ce3001c8ee1362": "Manter o cache ativo",
+  "6a92ddccf37ee112": "Pedir uma passagem",
+  "9a2481afd584743b": "Cache Guard",
+  "0bd4377da46ac3ad": "Proteger threads grandes do Claude inativas",
+  "402721c746ec6a21": "Voltar a uma thread grande do Claude depois que o cache de prompt expira reescreve o cache inteiro. O Cache Guard lista essas threads no controle de agentes antes disso e pode agir sozinho.",
+  "c592225cafc222a3": "Antes de o cache expirar",
+  "11433b4ad52644ae": "Manter ativo envia uma mensagem de uma palavra. Pedir uma passagem faz o Claude resumir o trabalho para uma nova thread. Nenhum dos dois roda quando a compactação ociosa está definida para antes de o cache expirar.",
+  "80ccc35b0084f41a": "Contexto mínimo",
+  "c45018fd4ba47c10": "Threads abaixo desta quantidade de tokens são baratas de recarregar e ficam como estão.",
+  "4d5383cf6a8880aa": "Pings seguidos",
+  "bdc34fffc6c7a046": "O máximo de pings que uma thread ociosa recebe antes de o Cache Guard deixar o cache expirar. Sua próxima mensagem zera a contagem."
 }
