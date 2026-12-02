@@ -13195,5 +13195,6 @@
   "94a6e06702effc9e": "Context",
   "2d3a1aded8fae560": "Composer: Attach Files",
   "67c8950ff2bc3cdf": "Board: Toggle",
-  "9bdd21801ee0d605": "Tandem home"
+  "9bdd21801ee0d605": "Tandem home",
+  "aa311150ada04ef9": "{domain} resolves only on the machine running this environment. Copy it and open it there."
 }
