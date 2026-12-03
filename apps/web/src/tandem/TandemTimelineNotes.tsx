@@ -28,6 +28,8 @@ export function TandemAssistantTurnUsage({
   return (
     <TandemTurnUsage
       usage={providerTurnId ? ctx.turnUsageByProviderTurnId.get(providerTurnId) : undefined}
+      environmentId={ctx.activeThreadEnvironmentId}
+      projectPath={ctx.threadWorktreePath ?? ctx.workspaceRoot}
     />
   );
 }

@@ -16,6 +16,7 @@ import * as Effect from "effect/Effect";
 
 import type * as PortScanner from "../preview/PortScanner.ts";
 import { detectHandoffDrift, formatStaleHandoffWarning } from "../projectBoard/handoffFileRefs.ts";
+import { loadTabulaContext, type TabulaRunner } from "../projectBoard/tabulaContext.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { turnWorkMode } from "../workMode/WorkModeService.ts";
 
@@ -74,25 +75,30 @@ export function registerTurnProjectWorkspaceRoot(read: ProjectWorkspaceRoot): vo
   registeredProjectWorkspaceRoot = read;
 }
 
+interface CardWorkspace {
+  readonly worktreePath: string | null;
+  readonly projectId: ProjectId | undefined;
+}
+
+const cardWorkspaceRoot = (input: CardWorkspace): Effect.Effect<string | null> => {
+  const readRoot = registeredProjectWorkspaceRoot;
+  return input.worktreePath !== null
+    ? Effect.succeed(input.worktreePath)
+    : readRoot && input.projectId !== undefined
+      ? readRoot(input.projectId)
+      : Effect.succeed(null);
+};
+
 /**
  * Names the files the card's latest handoff recorded that changed since. Any
  * failure or a slow disk sends the card without a warning.
  */
-const staleHandoffWarning = (input: {
-  readonly card: ProjectBoardItem;
-  readonly worktreePath: string | null;
-  readonly projectId: ProjectId | undefined;
-}): Effect.Effect<string | null> => {
+const staleHandoffWarning = (
+  input: CardWorkspace & { readonly card: ProjectBoardItem },
+): Effect.Effect<string | null> => {
   const fileRefs = input.card.latestHandoff?.fileRefs ?? [];
   if (fileRefs.length === 0) return Effect.succeed(null);
-  const readRoot = registeredProjectWorkspaceRoot;
-  const root: Effect.Effect<string | null> =
-    input.worktreePath !== null
-      ? Effect.succeed(input.worktreePath)
-      : readRoot && input.projectId !== undefined
-        ? readRoot(input.projectId)
-        : Effect.succeed(null);
-  return root.pipe(
+  return cardWorkspaceRoot(input).pipe(
     Effect.flatMap((workspaceRoot) =>
       workspaceRoot === null
         ? Effect.succeed(null)
@@ -101,6 +107,37 @@ const staleHandoffWarning = (input: {
           ),
     ),
     Effect.timeout(Duration.seconds(1)),
+    Effect.catchCause(() => Effect.succeed(null)),
+  );
+};
+
+let tabulaRunnerOverride: TabulaRunner | null = null;
+
+/** Tests swap in a fake runner instead of spawning `tabula`. */
+export function setTurnTabulaRunnerForTests(run: TabulaRunner | null): void {
+  tabulaRunnerOverride = run;
+}
+
+/**
+ * The project's Tabula guide for the card's important files, when the project
+ * has one and `tabula` answers in time. Anything else adds nothing.
+ */
+const tabulaGuideBlock = (
+  input: CardWorkspace & { readonly card: ProjectBoardItem },
+): Effect.Effect<string | null> => {
+  const filePaths = input.card.brief?.importantFiles ?? [];
+  if (filePaths.length === 0) return Effect.succeed(null);
+  const run = tabulaRunnerOverride ?? undefined;
+  return cardWorkspaceRoot(input).pipe(
+    Effect.flatMap((workspaceRoot) =>
+      workspaceRoot === null
+        ? Effect.succeed(null)
+        : Effect.promise(() =>
+            loadTabulaContext({ workspaceRoot, filePaths, ...(run ? { run } : {}) }),
+          ),
+    ),
+    Effect.map((guide) => (guide === null ? null : `Project guide (tabula):\n${guide}`)),
+    Effect.timeout(Duration.seconds(2)),
     Effect.catchCause(() => Effect.succeed(null)),
   );
 };
@@ -259,11 +296,12 @@ export const applyTurnContext = Effect.fn("orchestrationV2.applyTurnContext")(
     if (card) {
       // A card thread needs its card, not the whole board.
       if (shouldInjectBoardCard(input.threadId, card.id)) {
-        const warning = yield* staleHandoffWarning({
-          card,
-          worktreePath: input.worktreePath,
-          projectId: input.projectId,
-        });
+        const workspace = { card, worktreePath: input.worktreePath, projectId: input.projectId };
+        const [warning, guide] = yield* Effect.all(
+          [staleHandoffWarning(workspace), tabulaGuideBlock(workspace)],
+          { concurrency: "unbounded" },
+        );
+        text = prependBlock(text, guide);
         text = prependBlock(text, formatProjectBoardCardPrompt(card, warning));
         const start = registeredBoardCardStart;
         if (start && input.projectId !== undefined) {

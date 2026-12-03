@@ -10,6 +10,7 @@ import * as PortScanner from "../preview/PortScanner.ts";
 import * as BoardService from "../projectBoard/BoardService.ts";
 import * as WorkModeService from "../workMode/WorkModeService.ts";
 import * as CacheGuardService from "./CacheGuardService.ts";
+import * as LoadoutForensics from "./loadoutForensics.ts";
 import * as WipSync from "./wipSync.ts";
 
 /** Lets the next boot reap PTY processes a crash left behind. */
@@ -33,4 +34,5 @@ export const layerRouteServices = Layer.mergeAll(
   WorkModeService.layer,
   CacheGuardService.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
   WipSync.layer,
+  LoadoutForensics.layer,
 );

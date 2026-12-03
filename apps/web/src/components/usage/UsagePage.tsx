@@ -108,6 +108,7 @@ import {
   saveUsagePagePreferences,
   type UsagePagePreferences,
 } from "./usagePagePreferences";
+import { TandemCostForensicsCard } from "../../tandem/TandemCostForensicsCard";
 
 function isUsageMetric(value: string | null | undefined): value is UsageMetric {
   return METRIC_OPTIONS.some((option) => option.value === value);
@@ -588,6 +589,7 @@ export function UsagePage() {
                 onSelectModel={selectUsageModel}
               />
             )}
+            {showingLimits ? null : <TandemCostForensicsCard environments={selectedEnvironments} />}
           </WorkspacePageContainer>
         </ScrollArea>
       </div>

@@ -15,6 +15,7 @@ import { makeWorkModeRpcHandlers } from "../workMode/workModeRpcHandlers.ts";
 import * as WipSync from "./wipSync.ts";
 import { makeWipSyncRpcHandlers } from "./wipSyncRpcHandlers.ts";
 import { makePeerHealthRpcHandlers } from "./peerHealthRpcHandlers.ts";
+import * as LoadoutForensics from "./loadoutForensics.ts";
 
 /** Spread into `ServerWsRpcGroup.of` in ws.ts. */
 export const makeForkWsRpcHandlers = Effect.gen(function* () {
@@ -22,6 +23,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
   const workModes = yield* WorkModeService.WorkModeService;
   const cacheGuard = yield* CacheGuardService.CacheGuardService;
   const wipSync = yield* WipSync.WipSync;
+  const loadoutForensics = yield* LoadoutForensics.LoadoutForensics;
   const sql = yield* SqlClient.SqlClient;
   const domainHandlers = yield* localDomainHandlers;
   return {
@@ -33,6 +35,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
     ...makeCacheGuardRpcHandlers(cacheGuard),
     ...makeWipSyncRpcHandlers(wipSync),
     ...makePeerHealthRpcHandlers(sql),
+    ...LoadoutForensics.makeLoadoutForensicsRpcHandlers(loadoutForensics),
   };
 });
 
@@ -42,10 +45,12 @@ export const captureForkWsServices = Effect.gen(function* () {
   const workModes = yield* WorkModeService.WorkModeService;
   const cacheGuard = yield* CacheGuardService.CacheGuardService;
   const wipSync = yield* WipSync.WipSync;
+  const loadoutForensics = yield* LoadoutForensics.LoadoutForensics;
   return Layer.mergeAll(
     Layer.succeed(BoardService.BoardService, board),
     Layer.succeed(WorkModeService.WorkModeService, workModes),
     Layer.succeed(CacheGuardService.CacheGuardService, cacheGuard),
     Layer.succeed(WipSync.WipSync, wipSync),
+    Layer.succeed(LoadoutForensics.LoadoutForensics, loadoutForensics),
   );
 });
