@@ -2,7 +2,10 @@ import type { CacheGuardMode } from "@t3tools/contracts";
 import { msg, useGT, useMessages } from "gt-react";
 
 import { ScopedSwitch } from "~/components/settings/ScopedSwitch";
-import { useSettingsScope } from "~/components/settings/SettingsScopeContext";
+import {
+  useOptionalSettingsScope,
+  useSettingsScope,
+} from "~/components/settings/SettingsScopeContext";
 import { SettingsRow, SettingsSection } from "~/components/settings/settingsLayout";
 import {
   useScopedSettings,
@@ -27,7 +30,7 @@ const MODE_LABELS: Record<CacheGuardMode, string> = {
 const MODES = Object.keys(MODE_LABELS) as ReadonlyArray<CacheGuardMode>;
 
 // Fork: see apps/server/src/fork/CacheGuardService.ts.
-export function TandemCacheGuardSettings() {
+function TandemCacheGuardSettingsContent() {
   const gt = useGT();
   const messages = useMessages();
   const { scope } = useSettingsScope();
@@ -138,4 +141,10 @@ export function TandemCacheGuardSettings() {
       />
     </SettingsSection>
   );
+}
+
+export function TandemCacheGuardSettings() {
+  const settingsScope = useOptionalSettingsScope();
+  if (settingsScope === null) return null;
+  return <TandemCacheGuardSettingsContent />;
 }

@@ -5,7 +5,10 @@ import {
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
-import { useSettingsScope } from "~/components/settings/SettingsScopeContext";
+import {
+  useOptionalSettingsScope,
+  useSettingsScope,
+} from "~/components/settings/SettingsScopeContext";
 import { SettingsRow, SettingsSection } from "~/components/settings/settingsLayout";
 import {
   useScopedSettings,
@@ -27,7 +30,7 @@ import { replaceOrRemoveAt, setProfileField } from "./offloadSettings";
 const SETTING_KEYS = ["projectOffload"] as const;
 
 // Fork: protected checkouts and per-project offload; enforced in apps/server/src/fork/protectedPaths.ts.
-export function TandemOffloadSettings() {
+function TandemOffloadSettingsContent() {
   const gt = useGT();
   const { scope } = useSettingsScope();
   const settings = useScopedSettings((all) => all.projectOffload);
@@ -180,4 +183,10 @@ export function TandemOffloadSettings() {
       </SettingsSection>
     </>
   );
+}
+
+export function TandemOffloadSettings() {
+  const settingsScope = useOptionalSettingsScope();
+  if (settingsScope === null) return null;
+  return <TandemOffloadSettingsContent />;
 }
