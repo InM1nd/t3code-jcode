@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   servers: [] as ReadonlyArray<DiscoveredLocalServer>,
   environments: [] as ReadonlyArray<{ environmentId: EnvironmentId; label: string }>,
   threadRefs: [] as ReadonlyArray<{ environmentId: EnvironmentId; threadId: ThreadId }>,
+  openInSystemBrowserEnvironments: [] as Array<EnvironmentId | null>,
 }));
 
 vi.mock("~/state/environments", () => ({
@@ -20,7 +21,13 @@ vi.mock("~/state/entities", () => ({
   useThreadShell: () => ({ title: "Landing redesign" }),
 }));
 vi.mock("~/browser/browserTargetResolver", () => ({
-  resolveDiscoveredServerUrl: (_environmentId: EnvironmentId, url: string) => url,
+  resolveExternalServerUrl: (_environmentId: EnvironmentId, url: string) => url,
+}));
+vi.mock("~/browser/useOpenInSystemBrowser", () => ({
+  useOpenInSystemBrowser: (environmentId: EnvironmentId | null) => {
+    mocks.openInSystemBrowserEnvironments.push(environmentId);
+    return async () => {};
+  },
 }));
 vi.mock("~/localApi", () => ({ readLocalApi: () => undefined }));
 vi.mock("~/portDiscoveryState", () => ({
@@ -148,5 +155,24 @@ describe("PortsPage", () => {
     ];
     const html = renderToStaticMarkup(<PortsPage />);
     expect(html).toContain("Not attributed");
+  });
+
+  it("opens rows through the system-browser opener for the row's environment", () => {
+    // That opener forwards or maps a remote environment's localhost and refuses
+    // otherwise, instead of opening this machine's localhost.
+    mocks.environments = [{ environmentId: envId, label: "Local" }];
+    mocks.openInSystemBrowserEnvironments = [];
+    mocks.servers = [
+      {
+        host: "localhost",
+        port: 5173,
+        url: "http://localhost:5173",
+        processName: "vite",
+        pid: null,
+        terminal: null,
+      },
+    ];
+    renderToStaticMarkup(<PortsPage />);
+    expect(mocks.openInSystemBrowserEnvironments).toEqual([envId]);
   });
 });

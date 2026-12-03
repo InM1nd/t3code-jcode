@@ -22,6 +22,7 @@ import {
   type TandemAgentAttentionThread,
   type TandemAgentState,
 } from "./agentAttention";
+import { TandemCacheGuardSection } from "./TandemCacheGuardSection";
 import { TandemDelegationQueue } from "./TandemDelegationQueue";
 
 type AgentEntry = Omit<TandemAgentAttentionThread, "archivedAt" | "updatedAt"> & {
@@ -76,8 +77,9 @@ export function TandemAgentAttention() {
     completed: summary.completed.slice(0, 5).map((thread) => byThreadKey.get(thread.id)),
   };
   const attentionCount = summary.needsAction.length + summary.active.length;
+  const environmentIds = [...new Set(threads.map((thread) => thread.environmentId))];
 
-  const openThread = (entry: AgentEntry) => {
+  const openThread = (entry: Pick<AgentEntry, "environmentId" | "threadId">) => {
     const threadRef = scopeThreadRef(entry.environmentId, entry.threadId);
     void router.navigate({
       to: "/$environmentId/$threadId",
@@ -137,6 +139,14 @@ export function TandemAgentAttention() {
           label="Recently completed"
           onOpenThread={openThread}
         />
+        {environmentIds.map((environmentId) => (
+          <TandemCacheGuardSection
+            key={environmentId}
+            environmentId={environmentId}
+            threads={threads}
+            onOpenThread={(threadId) => openThread({ environmentId, threadId })}
+          />
+        ))}
         <TandemDelegationQueue />
       </PopoverPopup>
     </Popover>

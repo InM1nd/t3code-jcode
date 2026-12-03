@@ -1,7 +1,10 @@
 import { useGT } from "gt-react";
 
 import { ScopedSwitch } from "~/components/settings/ScopedSwitch";
-import { useSettingsScope } from "~/components/settings/SettingsScopeContext";
+import {
+  useOptionalSettingsScope,
+  useSettingsScope,
+} from "~/components/settings/SettingsScopeContext";
 import { SettingsRow, SettingsSection } from "~/components/settings/settingsLayout";
 import {
   useScopedSettings,
@@ -10,7 +13,7 @@ import {
 import { DraftInput } from "~/components/ui/draft-input";
 
 // Fork: picks the engine behind server-run browser tabs; see apps/server/src/preview/fork/obscuraEngine.ts.
-export function TandemObscuraBrowserSettings() {
+function TandemObscuraBrowserSettingsContent() {
   const gt = useGT();
   const { scope } = useSettingsScope();
   const settings = useScopedSettings();
@@ -57,4 +60,10 @@ export function TandemObscuraBrowserSettings() {
       />
     </SettingsSection>
   );
+}
+
+export function TandemObscuraBrowserSettings() {
+  const settingsScope = useOptionalSettingsScope();
+  if (settingsScope === null) return null;
+  return <TandemObscuraBrowserSettingsContent />;
 }

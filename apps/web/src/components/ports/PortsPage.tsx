@@ -1,11 +1,13 @@
 import type { DiscoveredLocalServer, EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
 import { RadioTowerIcon } from "lucide-react";
+import { msg } from "gt-react";
 import { useState } from "react";
 
-import { resolveDiscoveredServerUrl } from "~/browser/browserTargetResolver";
+import { resolveExternalServerUrl } from "~/browser/browserTargetResolver";
+import { useOpenInSystemBrowser } from "~/browser/useOpenInSystemBrowser";
 import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
-import { readLocalApi } from "~/localApi";
+import { m } from "~/i18n/messages";
 import { useDiscoveredPortsState } from "~/portDiscoveryState";
 import { useEnvironmentThreadRefs, useThreadShell } from "~/state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
@@ -15,6 +17,7 @@ import { Button } from "../ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "../ui/empty";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SidebarInset } from "../ui/sidebar";
+import { toastManager } from "../ui/toast";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
@@ -60,9 +63,10 @@ function PortRow({
   threadRefs: ReadonlyArray<ScopedThreadRef>;
 }) {
   const { copyToClipboard } = useCopyToClipboard({ target: namedClipboardTarget("URL") });
-  // server.url is localhost from the *environment's* point of view; on a remote
-  // client that host is the wrong machine until it's resolved.
-  const resolvedUrl = resolveDiscoveredServerUrl(environmentId, server.url);
+  // server.url is localhost from the *environment's* point of view. The system browser has no
+  // in-app tunnel, so Open forwards or uses the private address, and refuses otherwise.
+  const openInSystemBrowser = useOpenInSystemBrowser(environmentId);
+  const externalUrl = resolveExternalServerUrl(environmentId, server.url);
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border/60 px-3 py-2 text-sm last:border-b-0">
       <span className="w-36 shrink-0 truncate font-mono text-foreground">
@@ -78,16 +82,18 @@ function PortRow({
         size="sm"
         variant="outline"
         onClick={() => {
-          void readLocalApi()
-            ?.shell.openExternal(resolvedUrl)
-            .catch((error: unknown) => {
-              console.error(error);
+          openInSystemBrowser(server.url).catch((error: unknown) => {
+            toastManager.add({
+              type: "error",
+              title: m(msg("Unable to open in browser")),
+              description: error instanceof Error ? error.message : String(error),
             });
+          });
         }}
       >
         Open
       </Button>
-      <Button size="sm" variant="ghost" onClick={() => copyToClipboard(resolvedUrl, undefined)}>
+      <Button size="sm" variant="ghost" onClick={() => copyToClipboard(externalUrl, undefined)}>
         Copy URL
       </Button>
       <LocalDomainsPortControls server={server} environmentId={environmentId} />

@@ -1,6 +1,8 @@
 /** Fork RPCs, merged into `WsRpcGroup` with a single `.merge(ForkRpcGroup)`. */
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
+import { CacheGuardRpcGroup } from "./cacheGuard.ts";
+import { PeerHealthRpcGroup } from "./forkPeerHealth.ts";
 import { LocalDomainsRpcGroup } from "./localDomainsRpc.ts";
 import {
   BoardArchiveRpc,
@@ -14,6 +16,7 @@ import {
   ProjectActivityListRpc,
 } from "./projectBoardRpc.ts";
 import { WorkModeRpcGroup } from "./workModeRpc.ts";
+import { WipSyncRpcGroup } from "./forkWipSync.ts";
 
 export const ForkRpcGroup = RpcGroup.make(
   BoardListRpc,
@@ -27,4 +30,7 @@ export const ForkRpcGroup = RpcGroup.make(
   MegathreadUsageRpc,
 )
   .merge(LocalDomainsRpcGroup)
-  .merge(WorkModeRpcGroup);
+  .merge(WorkModeRpcGroup)
+  .merge(CacheGuardRpcGroup)
+  .merge(WipSyncRpcGroup)
+  .merge(PeerHealthRpcGroup);

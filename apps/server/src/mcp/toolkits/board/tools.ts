@@ -5,6 +5,7 @@ import {
   OrchestratorMcpTarget,
   OrchestratorMcpTaskRole,
   ThreadId,
+  PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT,
   ProjectBoardBrief,
   ProjectBoardItem,
   ProjectBoardItemId,
@@ -119,7 +120,7 @@ export const BoardToolkit = Toolkit.make(
   Tool.make("board_handoff", {
     ...shared,
     description:
-      "Append a handoff to a project board card: what finished, what was decided, and the next step. Pass status to move the card in the same call.",
+      "Append a handoff to a project board card: what finished, what was decided, and the next step. Pass status to move the card in the same call. Pass filePaths (workspace-relative) for the files the next agent should rely on; the server records their hashes and warns that agent if they change before it starts.",
     parameters: Schema.Struct({
       projectId,
       itemId: ProjectBoardItemId,
@@ -127,6 +128,16 @@ export const BoardToolkit = Toolkit.make(
       decisions: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
       nextStep: TrimmedNonEmptyString,
       status: Schema.optional(ProjectBoardItemStatus),
+      filePaths: Schema.optional(
+        Schema.Array(TrimmedNonEmptyString).check(
+          Schema.isMaxLength(PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT),
+        ),
+      ),
+      includeImportantFiles: Schema.optional(
+        Schema.Boolean.annotate({
+          description: "Also record the files listed in the card brief's importantFiles.",
+        }),
+      ),
     }),
     success: BoardMutateResult,
   }).annotate(Tool.Destructive, false),

@@ -17,6 +17,7 @@ import {
   useEnvironmentSupportsServerBrowser,
 } from "~/state/entities";
 import { environmentServerConfigsAtom } from "~/state/server";
+import { remoteUsesServerBrowser } from "~/tandem/remotePreviewRuntime";
 
 import { tunnelsEnvironmentLoopback } from "./browserTargetResolver";
 
@@ -32,6 +33,9 @@ const desktopLoadsLoopbackAtom = Atom.family((environmentId: EnvironmentId) =>
 
 export function previewRuntimeFor(environmentId: EnvironmentId): PreviewRuntime | undefined {
   if (!readEnvironmentSupportsServerBrowser(environmentId)) return undefined;
+  if (remoteUsesServerBrowser(environmentId, appAtomRegistry.get(primaryEnvironmentIdAtom))) {
+    return "server";
+  }
   // Without its tunnel, another environment's tabs stream from it, as on the web.
   if (
     isPreviewSupportedInRuntime() &&

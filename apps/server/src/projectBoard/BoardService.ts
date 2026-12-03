@@ -36,11 +36,18 @@ import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import {
   registerTurnBoardCardStart,
   registerTurnBoardItems,
+  registerTurnProjectWorkspaceRoot,
 } from "../orchestration-v2/turnContextPrompt.ts";
+import {
+  computeHandoffFileRefs,
+  HandoffPathOutsideWorkspace,
+  readBaseCommit,
+} from "./handoffFileRefs.ts";
 
 const itemJson = Schema.fromJsonString(ProjectBoardItem);
 const decodeItem = Schema.decodeUnknownEffect(itemJson);
 const encodeItem = Schema.encodeUnknownEffect(itemJson);
+const isOutsideWorkspace = Schema.is(HandoffPathOutsideWorkspace);
 const readFailure = new BoardServiceError({ message: "Could not read the project board." });
 
 export class BoardService extends Context.Service<
@@ -53,8 +60,10 @@ export class BoardService extends Context.Service<
     readonly upsert: (
       input: ProjectBoardUpsertInput,
     ) => Effect.Effect<ProjectBoardItemShape, BoardServiceError>;
+    /** `workspaceRoot` overrides the project root for `filePaths`, e.g. the caller's worktree. */
     readonly appendHandoff: (
       input: ProjectBoardHandoffInput,
+      options?: { readonly workspaceRoot?: string | null },
     ) => Effect.Effect<ProjectBoardItemShape, BoardServiceError>;
     readonly archive: (
       projectId: ProjectId,
@@ -242,10 +251,31 @@ const make = Effect.gen(function* () {
       }),
     );
 
-  const appendHandoff: BoardService["Service"]["appendHandoff"] = (input) =>
+  const recordFiles = (root: string, filePaths: ReadonlyArray<string>) =>
+    Effect.tryPromise({
+      try: async () => {
+        const [fileRefs, baseCommit] = await Promise.all([
+          computeHandoffFileRefs(root, filePaths),
+          readBaseCommit(root),
+        ]);
+        return { fileRefs, baseCommit };
+      },
+      catch: (cause) =>
+        new BoardServiceError({
+          message: isOutsideWorkspace(cause)
+            ? cause.message
+            : "Could not read the handoff's files.",
+        }),
+    });
+
+  const appendHandoff: BoardService["Service"]["appendHandoff"] = (input, options) =>
     exclusively(
       Effect.gen(function* () {
-        yield* requireProject(input.projectId);
+        const project = yield* requireProject(input.projectId);
+        const files =
+          input.filePaths && input.filePaths.length > 0
+            ? yield* recordFiles(options?.workspaceRoot ?? project.workspaceRoot, input.filePaths)
+            : null;
         const existing = yield* requireItem(input.projectId, input.itemId);
         const occurredAt = yield* nowIso;
         const handoffId = ProjectBoardHandoffId.make(
@@ -263,6 +293,7 @@ const make = Effect.gen(function* () {
           summary: input.summary,
           decisions: input.decisions ?? [],
           nextStep: input.nextStep,
+          ...(files ? { fileRefs: files.fileRefs, baseCommit: files.baseCommit } : {}),
           createdAt: occurredAt,
         };
         const item: ProjectBoardItemShape = {
@@ -322,6 +353,13 @@ const make = Effect.gen(function* () {
     list(projectId).pipe(
       Effect.map((snapshot) => snapshot.items),
       Effect.orElseSucceed(() => []),
+    ),
+  );
+
+  registerTurnProjectWorkspaceRoot((projectId) =>
+    projects.get(projectId).pipe(
+      Effect.map((project) => (project._tag === "Some" ? project.value.workspaceRoot : null)),
+      Effect.orElseSucceed(() => null),
     ),
   );
 

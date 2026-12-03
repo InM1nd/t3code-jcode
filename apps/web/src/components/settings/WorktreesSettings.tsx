@@ -15,6 +15,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { WorktreeCleanupSection, WorktreesDirectoryRow } from "./StorageSettings";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import { TandemOffloadSettings } from "~/tandem/TandemOffloadSettings";
 
 function StartFromRemoteRow() {
   const gt = useGT();
@@ -78,6 +79,7 @@ export function WorktreesSettingsPanel() {
         <BranchNamingSettings />
       </SettingsSection>
       <WorktreeCleanupSection />
+      <TandemOffloadSettings />
     </SettingsPageContainer>
   );
 }

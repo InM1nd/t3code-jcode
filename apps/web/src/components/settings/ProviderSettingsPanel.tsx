@@ -111,6 +111,7 @@ import { getProviderReinstallCommand } from "./providerStatus";
 import { providerClients } from "./providerDriverMeta";
 import { useSearchableSetting } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
+import { TandemCacheGuardSettings } from "~/tandem/TandemCacheGuardSettings";
 import {
   backgroundActivityOverrideSettings,
   buildProviderInstanceUpdatePatch,
@@ -1240,6 +1241,7 @@ export function EnvironmentProviderSettings({
         />
         <CompactIdleThreadsRow />
       </SettingsSection>
+      <TandemCacheGuardSettings />
 
       {isAddInstanceDialogOpen && !readOnly ? (
         <AddProviderInstanceDialog

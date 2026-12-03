@@ -47,7 +47,10 @@ export function useTandemChatView(
   } | null,
   serverProjection: {
     readonly providerTurns: ReadonlyArray<
-      Pick<OrchestrationV2ProviderTurn, "id" | "turnTokenUsage" | "tokenUsage">
+      Pick<
+        OrchestrationV2ProviderTurn,
+        "id" | "turnTokenUsage" | "tokenUsage" | "providerThreadId" | "ordinal"
+      >
     >;
   } | null,
 ) {

@@ -64,12 +64,28 @@ export const ProjectBoardBrief = Schema.Struct({
 });
 export type ProjectBoardBrief = typeof ProjectBoardBrief.Type;
 
+/** Most files one handoff records, so a card row stays small. */
+export const PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT = 50;
+
+/**
+ * A file as it was when the handoff was written. `blobSha` is the Git blob
+ * hash of its bytes, which can be computed without a repository.
+ */
+export const ProjectBoardHandoffFileRef = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  blobSha: TrimmedNonEmptyString,
+});
+export type ProjectBoardHandoffFileRef = typeof ProjectBoardHandoffFileRef.Type;
+
 export const ProjectBoardHandoff = Schema.Struct({
   id: ProjectBoardHandoffId,
   sourceThreadId: ThreadId,
   summary: TrimmedNonEmptyString,
   decisions: Schema.Array(TrimmedNonEmptyString),
   nextStep: TrimmedNonEmptyString,
+  /** Absent on handoffs written before file tracking; read it as none. */
+  fileRefs: Schema.optional(Schema.Array(ProjectBoardHandoffFileRef)),
+  baseCommit: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   createdAt: IsoDateTime,
 });
 export type ProjectBoardHandoff = typeof ProjectBoardHandoff.Type;

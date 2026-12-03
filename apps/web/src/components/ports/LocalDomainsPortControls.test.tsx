@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 const environmentId = EnvironmentId.make("local");
 const mocks = vi.hoisted(() => ({
   domains: { domains: [], supported: true, proxyError: null } as LocalDomainList,
+  hostLocal: true,
+  locality: "unknown" as string,
 }));
 
 vi.mock("~/localDomainsState", async (importOriginal) => {
@@ -24,6 +26,15 @@ vi.mock("~/state/query", () => ({
 }));
 vi.mock("~/state/use-atom-command", () => ({ useAtomCommand: () => vi.fn() }));
 vi.mock("~/localApi", () => ({ readLocalApi: () => undefined }));
+vi.mock("gt-react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("gt-react")>()),
+  useGT:
+    () =>
+    (text: string, values: Record<string, unknown> = {}) =>
+      text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key])),
+}));
+vi.mock("~/state/portForwards", () => ({ useForwardLocality: () => mocks.locality }));
+vi.mock("./portUrls", () => ({ sharesEnvironmentLoopback: () => mocks.hostLocal }));
 
 import { formatLocalDomainUrl } from "~/localDomainsState";
 import { LocalDomainsPortControls } from "./LocalDomainsPortControls";
@@ -101,5 +112,59 @@ describe("LocalDomainsPortControls", () => {
       />,
     );
     expect(html).toContain('value="shop.localhost"');
+  });
+
+  describe("on an environment whose localhost is another machine", () => {
+    const server = {
+      host: "localhost",
+      port: 5173,
+      url: "http://localhost:5173",
+      processName: "vite",
+      pid: 1,
+      terminal: null,
+    };
+    const published = {
+      domains: [{ domain: "shop.localhost", port: 5173 }],
+      supported: true,
+      proxyPort: 7777,
+      proxyError: null,
+    } as LocalDomainList;
+    const openButton = (html: string) =>
+      /<button[^>]*>Open shop\.localhost<\/button>/.exec(html)?.[0];
+
+    it("disables Open and explains the domain is host-local, but keeps Copy", () => {
+      mocks.domains = published;
+      mocks.hostLocal = false;
+      mocks.locality = "unknown";
+      const html = renderToStaticMarkup(
+        <LocalDomainsPortControls environmentId={environmentId} server={server} />,
+      );
+      expect(openButton(html)).toContain(`disabled=""`);
+      expect(html).toContain(
+        "shop.localhost resolves only on the machine running this environment. Copy it and open it there.",
+      );
+      expect(html).toContain("Copy shop.localhost");
+    });
+
+    it("enables Open once a forward probe confirms the environment is this machine", () => {
+      mocks.domains = published;
+      mocks.hostLocal = false;
+      mocks.locality = "local";
+      const html = renderToStaticMarkup(
+        <LocalDomainsPortControls environmentId={environmentId} server={server} />,
+      );
+      expect(openButton(html)).not.toContain(`disabled=""`);
+      expect(html).not.toContain("resolves only on the machine");
+    });
+
+    it("enables Open for a host-local environment", () => {
+      mocks.domains = published;
+      mocks.hostLocal = true;
+      mocks.locality = "unknown";
+      const html = renderToStaticMarkup(
+        <LocalDomainsPortControls environmentId={environmentId} server={server} />,
+      );
+      expect(openButton(html)).not.toContain(`disabled=""`);
+    });
   });
 });

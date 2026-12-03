@@ -197,6 +197,8 @@ import * as ProjectService from "./project/ProjectService.ts";
 import * as LocalDomains from "./localDomains.ts";
 import * as BoardService from "./projectBoard/BoardService.ts";
 import * as WorkModeService from "./workMode/WorkModeService.ts";
+import * as CacheGuardService from "./fork/CacheGuardService.ts";
+import * as WipSync from "./fork/wipSync.ts";
 import {
   layerWsRpc,
   resolveOpenDiscoveryForConfig,
@@ -854,6 +856,8 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(BoardService.BoardService)({}),
   Layer.mock(LocalDomains.LocalDomains)({}),
   Layer.mock(WorkModeService.WorkModeService)({}),
+  Layer.mock(CacheGuardService.CacheGuardService)({}),
+  Layer.mock(WipSync.WipSync)({}),
   Layer.mock(CheckpointDiffQuery.CheckpointDiffQuery)({}),
   Layer.mock(NativeChildWorkQuery.NativeChildWorkQuery)({}),
   Layer.mock(CommandOutputHub.CommandOutputHub)({}),
