@@ -6,6 +6,7 @@ import {
   CACHE_GUARD_WS_METHODS,
   LOCAL_DOMAINS_WS_METHODS,
   WIP_SYNC_WS_METHODS,
+  PEER_HEALTH_WS_METHODS,
   WORK_MODE_WS_METHODS,
 } from "@t3tools/contracts";
 
@@ -33,6 +34,7 @@ export const FORK_RPC_REQUIRED_SCOPES = {
   [WIP_SYNC_WS_METHODS.exportBranchDiff]: AuthOrchestrationOperateScope,
   [WIP_SYNC_WS_METHODS.applyToWorktree]: AuthOrchestrationOperateScope,
   [WIP_SYNC_WS_METHODS.applyPatch]: AuthOrchestrationOperateScope,
+  [PEER_HEALTH_WS_METHODS.get]: AuthOrchestrationReadScope,
 } as const;
 
 export const FORK_RPC_AGGREGATES = {
@@ -58,4 +60,5 @@ export const FORK_RPC_AGGREGATES = {
   [WIP_SYNC_WS_METHODS.exportBranchDiff]: "wipSync",
   [WIP_SYNC_WS_METHODS.applyToWorktree]: "wipSync",
   [WIP_SYNC_WS_METHODS.applyPatch]: "wipSync",
+  [PEER_HEALTH_WS_METHODS.get]: "peerHealth",
 } as const;

@@ -14,6 +14,7 @@ import * as WorkModeService from "../workMode/WorkModeService.ts";
 import { makeWorkModeRpcHandlers } from "../workMode/workModeRpcHandlers.ts";
 import * as WipSync from "./wipSync.ts";
 import { makeWipSyncRpcHandlers } from "./wipSyncRpcHandlers.ts";
+import { makePeerHealthRpcHandlers } from "./peerHealthRpcHandlers.ts";
 
 /** Spread into `ServerWsRpcGroup.of` in ws.ts. */
 export const makeForkWsRpcHandlers = Effect.gen(function* () {
@@ -31,6 +32,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
     ...makeWorkModeRpcHandlers(workModes),
     ...makeCacheGuardRpcHandlers(cacheGuard),
     ...makeWipSyncRpcHandlers(wipSync),
+    ...makePeerHealthRpcHandlers(sql),
   };
 });
 
