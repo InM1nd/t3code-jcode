@@ -124,6 +124,18 @@ describe("execFileTabulaRunner", () => {
     expect(await load(fakeBinary(`process.stdout.write("partial"); process.exit(2);`))).toBe(null);
   });
 
+  it("returns the stale guide output on exit 1", async () => {
+    expect(
+      await load(
+        fakeBinary(`process.stdout.write("## src/a.ts\\n[stale] guide"); process.exit(1);`),
+      ),
+    ).toBe("## src/a.ts\n[stale] guide");
+  });
+
+  it("returns null on exit 1 with empty stdout", async () => {
+    expect(await load(fakeBinary(`process.exit(1);`))).toBe(null);
+  });
+
   it("returns null when tabula outlives the timeout", async () => {
     expect(await load(fakeBinary(`setTimeout(() => {}, 10_000);`), 200)).toBe(null);
   });

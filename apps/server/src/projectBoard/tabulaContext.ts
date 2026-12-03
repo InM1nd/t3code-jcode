@@ -15,7 +15,7 @@ export const TABULA_CONTEXT_FILE_LIMIT = 50;
 const DEFAULT_MAX_BYTES = 4_000;
 const DEFAULT_TIMEOUT_MS = 1_500;
 
-/** Stdout of a successful run, or null for a missing binary, timeout, or non-zero exit. */
+/** Stdout of a usable run (exit 0 or 1), or null for a missing binary, timeout, signal, or exit >= 2. */
 export type TabulaRunner = (
   args: ReadonlyArray<string>,
   options: { readonly cwd: string; readonly timeoutMs: number },
@@ -35,7 +35,11 @@ export const execFileTabulaRunner =
           maxBuffer: 1024 * 1024,
           windowsHide: true,
         },
-        (error, stdout) => resolve(error ? null : stdout),
+        (error, stdout) => {
+          // Exit 1 means cited files drifted: stdout still holds the guide, with stale markers.
+          const usable = !error || (!error.killed && !error.signal && error.code === 1);
+          resolve(usable ? stdout : null);
+        },
       );
     });
 
