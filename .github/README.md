@@ -26,13 +26,11 @@ Tandem runs coding agents on your machine (Claude Code, Codex, Cursor, OpenCode,
 
 ### Project board
 
-<img src="./readme/tandem-board.png" width="100%" alt="Project board with cards in backlog, in progress, in review, and done" />
+<img src="./readme/tandem-board.png" width="100%" alt="Project board next to a chat, with cards grouped by status from backlog to done" />
 
 Every project has a board shared by all of its threads. **Start** on a card hands the agent the card's brief and latest handoff, moves it to in progress, and the agent records a handoff and moves it to review when it is done. Handoffs remember which files they relied on, so the next agent is told to re-read anything that changed. Agents read and update the board through MCP tools. [More](../docs/user/project-board.md)
 
 ### Work modes and Megathread
-
-<img src="./readme/tandem-workers.png" width="100%" alt="Megathread Workers tab" />
 
 Each chat has a work mode: **Build**, **Plan**, **Debug**, or **Megathread**. A megathread is the boss of one feature: it splits it into board cards, gives each card to a worker subthread with its own worktree and model, reviews and merges the branches, and runs the final checks. Lean, Standard, and Thorough profiles set how much reviewing you pay for. Nothing is delegated until you approve the plan. [More](../docs/user/work-modes.md)
 
