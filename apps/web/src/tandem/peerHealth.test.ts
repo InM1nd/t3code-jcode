@@ -89,6 +89,18 @@ describe("maintenance presets", () => {
     }
   });
 
+  it("creates every preset paused so nothing runs before the user enables it", () => {
+    for (const preset of MAINTENANCE_PRESETS) {
+      const input = buildMaintenanceTaskInput({
+        preset,
+        projectId,
+        modelSelection: { instanceId: "codex", model: "gpt-5" } as never,
+        runtimeMode: "full-access",
+      });
+      expect(decodeUpsert(input).enabled).toBe(false);
+    }
+  });
+
   it("schedules the drift dry-run weekly and the hygiene check nightly", () => {
     const [drift, hygiene] = MAINTENANCE_PRESETS;
     expect(drift?.schedule).toEqual({ type: "fixed_time", timeOfDay: "09:00", weekdays: [1] });

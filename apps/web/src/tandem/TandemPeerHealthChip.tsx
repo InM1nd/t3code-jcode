@@ -124,6 +124,7 @@ function MaintenancePresetRow(props: {
           size="micro"
           variant="outline"
           disabled={blocker !== null || saving || tasks.data === null}
+          title="Adds it paused. Review and enable it in Scheduled tasks."
           onClick={() => void schedule()}
         >
           Schedule

@@ -61,7 +61,8 @@ export const MAINTENANCE_PRESETS: ReadonlyArray<MaintenancePreset> = [
 
 /**
  * The preset runs in the project root and makes its own throwaway worktree, so
- * it stays in plan-free default mode with the access git and vp need.
+ * it stays in plan-free default mode with the access git and vp need. It is
+ * created paused so a full-access run never fires before the user reviews it.
  */
 export function buildMaintenanceTaskInput(input: {
   readonly preset: MaintenancePreset;
@@ -72,7 +73,7 @@ export function buildMaintenanceTaskInput(input: {
   return {
     title: input.preset.title,
     prompt: input.preset.prompt,
-    enabled: true,
+    enabled: false,
     schedule: input.preset.schedule,
     projectId: input.projectId,
     threadId: null,
