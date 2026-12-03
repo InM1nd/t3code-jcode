@@ -49,7 +49,7 @@ const isInside = (root: string, target: string) => {
  * The workspace-relative POSIX path for `requested`, or a throw when it
  * resolves outside `root`, including through a symlink.
  */
-async function resolveInside(
+export async function resolveInside(
   root: string,
   requested: string,
 ): Promise<{ readonly relative: string; readonly absolute: string }> {
