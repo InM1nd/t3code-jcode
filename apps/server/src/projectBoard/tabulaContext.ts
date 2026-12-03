@@ -98,8 +98,12 @@ export async function loadTabulaContext(input: {
         timeoutMs: input.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       },
     );
-    const output = truncateUtf8(stdout?.trim() ?? "", maxBytes).trim();
-    return output.length > 0 ? output : null;
+    const output = stdout?.trim() ?? "";
+    const [header, , status] = output.split(/\r?\n/u, 3);
+    if (header === "Tabula context (UTF-8 bytes)" && status === 'status: "no_matches"') {
+      return null;
+    }
+    return truncateUtf8(output, maxBytes).trim() || null;
   } catch {
     return null;
   }

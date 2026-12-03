@@ -94,6 +94,15 @@ describe("loadTabulaContext", () => {
     );
   });
 
+  it("returns null when the project guide has no matching sections", async () => {
+    const { run } = recordingRunner(
+      'Tabula context (UTF-8 bytes)\nCaller assertions are not proof of correctness or test execution.\nstatus: "no_matches"\nunknown_paths: ["src/a.ts"]\n',
+    );
+    expect(await loadTabulaContext({ workspaceRoot: root, filePaths: ["src/a.ts"], run })).toBe(
+      null,
+    );
+  });
+
   it("caps output at maxBytes UTF-8 bytes without splitting a character", async () => {
     const { run } = recordingRunner(`ab${"é".repeat(10)}`);
     const output = await loadTabulaContext({

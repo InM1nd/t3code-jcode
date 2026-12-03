@@ -26,5 +26,6 @@ The certificate lives in the login keychain, trusted for code signing. A backup
 `~/.tandem-signing`. If the certificate is lost or replaced, installed apps stop
 accepting updates and need one manual install of a build signed with the new one.
 
-Builds are not notarized, so the first manual install still needs
-right-click → Open.
+Builds are distributed without Apple notarization. If macOS blocks the first
+launch, try opening Tandem once and then use **System Settings → Privacy &
+Security → Open Anyway**. [Apple's opening instructions](https://support.apple.com/en-us/102445)

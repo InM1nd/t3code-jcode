@@ -15,6 +15,13 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 - **Exclusions**: Codex and Claude Code 2.0.63+ text-generation runs (titles, commits, PR text, review guides) and Grok turns without a saved completed-turn record are not included.
 - **Per-turn tokens**: When a provider reports tokens for one turn, web and desktop show that count under the answer. Hover it for input, cached input, output, and reasoning. No count is shown when the provider does not report the turn. The mobile app does not show this count.
 
+## Claude Code diagnostics in Tandem
+
+Install `loadout` and `cost-forensics` from [Loadout Kit](https://github.com/InM1nd/loadout-kit/blob/d0084623b07f83294edc977423fe4d970d158f3c/README.md#install) on each Tandem server whose reports you want to open. Put the binaries on the server's `PATH` or in `~/.local/bin` for the user running it. For a linked environment, install them on that machine.
+
+- **Loadout** shows estimated starting context, budget, and MCP health in the per-turn token popover when prefix data is available. It uses `loadout check` and reads the project manifest when one exists.
+- **Cost Forensics** appears on **Usage**. Choose **Analyze** for a server to review the last seven days of Claude Code sessions, cache behavior, and estimated costs.
+
 ## Custom model prices and filtering
 
 - **Custom prices & model mapping**: Open the environment dropdown on **Usage → Model prices** (or click **Set price** on an unpriced model) to set USD per million input/output/cache tokens, or set **Map to** to merge a preview/alias model ID into a target model's totals.
