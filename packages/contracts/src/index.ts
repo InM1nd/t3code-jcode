@@ -58,6 +58,7 @@ export * from "./projectBoard.ts";
 export * from "./projectBoardRpc.ts";
 export * from "./projectActivity.ts";
 export * from "./workModeRpc.ts";
+export * from "./forkWipSync.ts";
 export * from "./workspaceFolders.ts";
 export * from "./filesystem.ts";
 export * from "./agentSessions.ts";

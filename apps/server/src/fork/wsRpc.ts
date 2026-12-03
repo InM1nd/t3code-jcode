@@ -12,12 +12,15 @@ import { makeMegathreadUsageRpcHandlers } from "../projectBoard/megathreadUsage.
 import { makeProjectActivityRpcHandlers } from "../projectBoard/projectActivity.ts";
 import * as WorkModeService from "../workMode/WorkModeService.ts";
 import { makeWorkModeRpcHandlers } from "../workMode/workModeRpcHandlers.ts";
+import * as WipSync from "./wipSync.ts";
+import { makeWipSyncRpcHandlers } from "./wipSyncRpcHandlers.ts";
 
 /** Spread into `ServerWsRpcGroup.of` in ws.ts. */
 export const makeForkWsRpcHandlers = Effect.gen(function* () {
   const board = yield* BoardService.BoardService;
   const workModes = yield* WorkModeService.WorkModeService;
   const cacheGuard = yield* CacheGuardService.CacheGuardService;
+  const wipSync = yield* WipSync.WipSync;
   const sql = yield* SqlClient.SqlClient;
   const domainHandlers = yield* localDomainHandlers;
   return {
@@ -27,6 +30,7 @@ export const makeForkWsRpcHandlers = Effect.gen(function* () {
     ...makeMegathreadUsageRpcHandlers(sql),
     ...makeWorkModeRpcHandlers(workModes),
     ...makeCacheGuardRpcHandlers(cacheGuard),
+    ...makeWipSyncRpcHandlers(wipSync),
   };
 });
 
@@ -35,9 +39,11 @@ export const captureForkWsServices = Effect.gen(function* () {
   const board = yield* BoardService.BoardService;
   const workModes = yield* WorkModeService.WorkModeService;
   const cacheGuard = yield* CacheGuardService.CacheGuardService;
+  const wipSync = yield* WipSync.WipSync;
   return Layer.mergeAll(
     Layer.succeed(BoardService.BoardService, board),
     Layer.succeed(WorkModeService.WorkModeService, workModes),
     Layer.succeed(CacheGuardService.CacheGuardService, cacheGuard),
+    Layer.succeed(WipSync.WipSync, wipSync),
   );
 });
