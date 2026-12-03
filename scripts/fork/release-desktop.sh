@@ -15,7 +15,7 @@ set -euo pipefail
 
 VERSION="${1:-}"
 PUBLISH="${2:-}"
-REPO="${TANDEM_RELEASE_REPO:-InM1nd/t3code-jcode}"
+REPO="${TANDEM_RELEASE_REPO:-InM1nd/tandem}"
 IDENTITY="${TANDEM_MAC_SIGN_IDENTITY:-Tandem Code Signing}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RELEASE_DIR="$ROOT/release"

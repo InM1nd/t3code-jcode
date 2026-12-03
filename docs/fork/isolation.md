@@ -107,7 +107,7 @@ Merge `upstream/main` into `main` **weekly** so conflict cost stays small.
    - i18n catalogs: take upstream's side, run `vp run i18n:generate` in each app, then `node scripts/fork/i18n-upstream-order.mjs`. Fork files shift `gt generate`'s key order; without the reorder every locale file churns and conflicts on the next sync.
 4. **Verify before merging:**
    - Run targeted package typechecks (`vp run typecheck`) and per-feature test suites for every fork feature.
-   - Open a PR against `InM1nd/t3code-jcode` (`gh pr create --repo InM1nd/t3code-jcode`) and wait for CI to go green.
+   - Open a PR against `InM1nd/tandem` (`gh pr create --repo InM1nd/tandem`) and wait for CI to go green.
    - Build and smoke-test a local Tandem RC (`scripts/fork/release-desktop.sh`).
 
 ## CI runners

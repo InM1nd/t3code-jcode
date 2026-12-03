@@ -9,7 +9,7 @@ scripts/fork/release-desktop.sh 0.0.50 --publish  # also create release v0.0.50
 ```
 
 The version must be higher than the installed one. The script bakes
-`InM1nd/t3code-jcode` into `app-update.yml` and uploads the DMG, zip, blockmaps,
+`InM1nd/tandem` into `app-update.yml` and uploads the DMG, zip, blockmaps,
 and `latest-mac.yml`.
 
 ## Signing
