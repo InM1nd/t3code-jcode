@@ -17,10 +17,10 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 
 ## Claude Code diagnostics in Tandem
 
-Install `loadout` and `cost-forensics` from [Loadout Kit](https://github.com/InM1nd/loadout-kit/blob/d0084623b07f83294edc977423fe4d970d158f3c/README.md#install) on each Tandem server whose reports you want to open. Put the binaries on the server's `PATH` or in `~/.local/bin` for the user running it. For a linked environment, install them on that machine.
+Install `loadout` and `cost-forensics` from [Loadout Kit](https://github.com/InM1nd/loadout-kit/blob/d0084623b07f83294edc977423fe4d970d158f3c/README.md#install) on each Tandem server whose reports you want to open. Put both binaries on the server's `PATH` or in `~/.local/bin` for the user running it. To view reports in web or desktop, use a connection with diagnostics access to that server.
 
 - **Loadout** shows estimated starting context, budget, and MCP health in the per-turn token popover when prefix data is available. It uses `loadout check` and reads the project manifest when one exists.
-- **Cost Forensics** appears on **Usage**. Choose **Analyze** for a server to review the last seven days of Claude Code sessions, cache behavior, and estimated costs.
+- **Cost Forensics** appears in **Usage → Cost**. Choose **Analyze** for a server to review the last seven days of Claude Code sessions, cache behavior, and estimated costs.
 
 ## Custom model prices and filtering
 
