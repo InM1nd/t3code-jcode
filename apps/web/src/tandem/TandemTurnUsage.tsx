@@ -1,7 +1,10 @@
 import { LightbulbIcon, TriangleAlertIcon, ZapIcon } from "lucide-react";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
+import type { EnvironmentId } from "@t3tools/contracts";
+
 import { cn } from "../lib/utils";
+import { TandemLoadoutSection } from "./TandemLoadoutSection";
 import {
   formatTurnUsageDetail,
   formatTurnUsageLabel,
@@ -9,7 +12,15 @@ import {
   type TandemTurnUsage as TandemTurnUsageValue,
 } from "./turnUsage";
 
-export function TandemTurnUsage({ usage }: { usage: TandemTurnUsageValue | undefined }) {
+export function TandemTurnUsage({
+  usage,
+  environmentId,
+  projectPath,
+}: {
+  usage: TandemTurnUsageValue | undefined;
+  environmentId?: EnvironmentId;
+  projectPath?: string | undefined;
+}) {
   if (!usage) return null;
   const bloated = usage.prefix?.bloated === true;
   return (
@@ -31,13 +42,27 @@ export function TandemTurnUsage({ usage }: { usage: TandemTurnUsageValue | undef
         {bloated ? <TriangleAlertIcon aria-hidden className="ml-1 size-3 text-warning" /> : null}
       </PopoverTrigger>
       <PopoverPopup side="top" width="sm" padding="compact">
-        <TurnUsageBreakdown usage={usage} />
+        <TurnUsageBreakdown usage={usage}>
+          {environmentId && usage.prefix ? (
+            <TandemLoadoutSection
+              environmentId={environmentId}
+              projectPath={projectPath}
+              prefixBloated={bloated}
+            />
+          ) : null}
+        </TurnUsageBreakdown>
       </PopoverPopup>
     </Popover>
   );
 }
 
-function TurnUsageBreakdown({ usage }: { usage: TandemTurnUsageValue }) {
+function TurnUsageBreakdown({
+  usage,
+  children,
+}: {
+  usage: TandemTurnUsageValue;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-2.5 text-xs">
       {turnUsageBreakdown(usage).map((section) => (
@@ -72,6 +97,7 @@ function TurnUsageBreakdown({ usage }: { usage: TandemTurnUsageValue }) {
           ) : null}
         </section>
       ))}
+      {children}
     </div>
   );
 }

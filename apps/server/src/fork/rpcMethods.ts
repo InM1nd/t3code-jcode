@@ -3,7 +3,9 @@ import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
   BOARD_WS_METHODS,
+  AuthDiagnosticsReadScope,
   CACHE_GUARD_WS_METHODS,
+  LOADOUT_FORENSICS_WS_METHODS,
   LOCAL_DOMAINS_WS_METHODS,
   WIP_SYNC_WS_METHODS,
   PEER_HEALTH_WS_METHODS,
@@ -35,6 +37,9 @@ export const FORK_RPC_REQUIRED_SCOPES = {
   [WIP_SYNC_WS_METHODS.applyToWorktree]: AuthOrchestrationOperateScope,
   [WIP_SYNC_WS_METHODS.applyPatch]: AuthOrchestrationOperateScope,
   [PEER_HEALTH_WS_METHODS.get]: AuthOrchestrationReadScope,
+  // Same scope as usage summaries: these expose spend and local Claude config.
+  [LOADOUT_FORENSICS_WS_METHODS.loadoutCheck]: AuthDiagnosticsReadScope,
+  [LOADOUT_FORENSICS_WS_METHODS.costForensics]: AuthDiagnosticsReadScope,
 } as const;
 
 export const FORK_RPC_AGGREGATES = {
@@ -61,4 +66,6 @@ export const FORK_RPC_AGGREGATES = {
   [WIP_SYNC_WS_METHODS.applyToWorktree]: "wipSync",
   [WIP_SYNC_WS_METHODS.applyPatch]: "wipSync",
   [PEER_HEALTH_WS_METHODS.get]: "peerHealth",
+  [LOADOUT_FORENSICS_WS_METHODS.loadoutCheck]: "loadoutForensics",
+  [LOADOUT_FORENSICS_WS_METHODS.costForensics]: "loadoutForensics",
 } as const;
